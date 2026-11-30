@@ -1,6 +1,6 @@
 # Magic Mouse Trackpad
 
-[简体中文](README.zh-CN.md) · [v1.19 Downloads](https://github.com/gc66656/magic-mouse-trackpad/releases/tag/v1.19)
+[简体中文](README.zh-CN.md) · [v1.20 Downloads](https://github.com/gc66656/magic-mouse-trackpad/releases/tag/v1.20)
 
 Use an Apple Magic Mouse as a small trackpad. Leave the mouse on your desk and use its touch surface to move the pointer, scroll, zoom, rotate, and drag.
 
@@ -22,7 +22,7 @@ The upstream project already moves the pointer from touch input and passes throu
 
 ## Install
 
-1. Download `Magic-Mouse-Trackpad-1.19-macOS.zip` from [Release v1.19](https://github.com/gc66656/magic-mouse-trackpad/releases/tag/v1.19) and extract it.
+1. Download `Magic-Mouse-Trackpad-1.20-macOS.zip` from [Release v1.20](https://github.com/gc66656/magic-mouse-trackpad/releases/tag/v1.20) and extract it.
 2. Move **Magic Mouse Trackpad.app** to Applications and open it. This community build is ad-hoc signed and is not Apple-notarized. If macOS blocks it, review the download and use **System Settings → Privacy & Security → Open Anyway**, or build it from source.
 3. Enable the app in **System Settings → Privacy & Security → Accessibility**. Trackpad Mode starts automatically after permission is available and can be toggled from the menu bar.
 
