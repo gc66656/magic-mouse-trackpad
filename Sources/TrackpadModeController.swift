@@ -85,8 +85,9 @@ final class TrackpadModeController: ObservableObject {
     private var lastTap: (time: Double, position: CGPoint)?
     private var mapGesture = MapGesture()
     private var pendingScroll = CGPoint.zero
+    private var scrollMotion = TouchScrollMotion()
     private var scrollContactDeadline: Double?
-    private let scrollContactGrace: Double = 0.035
+    private let scrollContactGrace: Double = 0.050
     private var touchScroll = TouchScrollOutput()
     private var naturalScrolling = true
     private var pendingMapKind: MapGesture.Kind?
@@ -98,7 +99,7 @@ final class TrackpadModeController: ObservableObject {
     private var dragging = false
     private var dragMotionSource = DragMotionSource()
     private var resumingAfterMultipleTouches = false
-    private let restingRadius = 0.008
+    private let dragRestingRadius = 0.008
     private let tapMotionLimit = 0.06
     private let dragStartDistance = 0.030
     private let secondTouchHoldDelay: TimeInterval = 0.125
@@ -241,6 +242,7 @@ final class TrackpadModeController: ObservableObject {
         pendingMapAmount = 0
         pendingMapEnd = false
         pendingScroll = .zero
+        scrollMotion = TouchScrollMotion()
         scrollContactDeadline = nil
         lastTap = nil
         dragCandidate = false
@@ -318,12 +320,18 @@ final class TrackpadModeController: ObservableObject {
             endTwoFingerMotion()
         }
         if touchingCount == 2, let firstTouch, let secondTouch, !threeFingerTracking {
-            if !mapGesture.tracks(firstTouch, secondTouch) {
+            let rebaseScroll = scrollContactDeadline != nil
+                && (mapGesture.tracks(firstTouch) || mapGesture.tracks(secondTouch))
+            if !rebaseScroll && !mapGesture.tracks(firstTouch, secondTouch) {
                 endTwoFingerMotion()
             }
-            let rebaseScroll = scrollContactDeadline != nil
             scrollContactDeadline = nil
+            let wasScrolling = mapGesture.kind == .scroll
             let delta = mapGesture.update(firstTouch, secondTouch, rebaseScroll: rebaseScroll)
+            if mapGesture.kind == .scroll {
+                if !wasScrolling { scrollMotion = TouchScrollMotion() }
+                scrollMotion.sample(mapGesture.scrollDelta, at: timestamp)
+            }
             pendingScroll.x += mapGesture.scrollDelta.x
             pendingScroll.y += mapGesture.scrollDelta.y
             if let kind = mapGesture.kind {
@@ -479,7 +487,7 @@ final class TrackpadModeController: ObservableObject {
             guard displacement >= dragStartDistance else { return }
             dragging = true
             // Keep the pointer at the click location until the finger clears the dead zone.
-            let fraction = max(0, dragStartDistance - restingRadius) / displacement
+            let fraction = max(0, dragStartDistance - dragRestingRadius) / displacement
             filteredTouchPos = CGPoint(
                 x: touchStartPos.x + dx * fraction,
                 y: touchStartPos.y + dy * fraction
@@ -489,7 +497,8 @@ final class TrackpadModeController: ObservableObject {
 
         // Give the second finger a short landing window before moving the pointer.
         guard dragging || timestamp - touchStartTime >= 0.025 else { return }
-        let delta = pointerDelta(to: position, at: timestamp, gain: settings.trackpadModeGain)
+        let delta = pointerDelta(to: position, frameTravel: Double(hypot(ndx, ndy)),
+                                 at: timestamp, gain: settings.trackpadModeGain)
         if dragging {
             if delta != .zero { dragMotionSource.recordTouchMotion(at: timestamp) }
             pendingDragDelta.x += delta.x
@@ -586,15 +595,42 @@ final class TrackpadModeController: ObservableObject {
         return second == nil
     }
 
-    private func pointerDelta(to position: CGPoint, at timestamp: Double, gain: Double) -> CGPoint {
+    private func pointerDelta(to position: CGPoint, frameTravel: Double, at timestamp: Double, gain: Double) -> CGPoint {
         let elapsed = max(0.004, timestamp - lastMotionTime)
         lastMotionTime = timestamp
+        if dragging {
+            let dx = position.x - filteredTouchPos.x
+            let dy = position.y - filteredTouchPos.y
+            let distance = hypot(dx, dy)
+            let travel = max(0, distance - dragRestingRadius)
+            motionSpeed += (travel / elapsed - motionSpeed) * (1 - exp(-elapsed / 0.026))
+            guard travel > 0 else { return .zero }
+
+            let fraction = travel / distance
+            let filteredDX = dx * fraction
+            let filteredDY = dy * fraction
+            filteredTouchPos.x += filteredDX
+            filteredTouchPos.y += filteredDY
+
+            let speedFraction = min(1, max(0, (motionSpeed - 0.18) / 2.6))
+            let ramp = speedFraction * speedFraction * (3 - 2 * speedFraction)
+            let multiplier = 0.58 + 0.80 * ramp
+            return CGPoint(x: filteredDX * gain * multiplier, y: -filteredDY * gain * multiplier)
+        }
+
+        motionSpeed += (frameTravel / elapsed - motionSpeed) * (1 - exp(-elapsed / 0.022))
+        let speedFraction = min(1, max(0, (motionSpeed - 0.12) / 2.65))
+        let ramp = speedFraction * speedFraction * (3 - 2 * speedFraction)
+
         let dx = position.x - filteredTouchPos.x
         let dy = position.y - filteredTouchPos.y
         let distance = hypot(dx, dy)
-        let travel = max(0, distance - restingRadius)
-        // A time-based speed estimate keeps the response consistent across frame rates.
-        motionSpeed += (travel / elapsed - motionSpeed) * (1 - exp(-elapsed / 0.026))
+        let progressTowardEdge = dy > 0 ? touchStartPos.y : 1 - touchStartPos.y
+        let nearEdge = min(1, max(0, (progressTowardEdge - 0.35) / 0.45))
+        let verticalShare = distance > 0 ? max(0, abs(dy) - abs(dx) * 0.5) / distance : 0
+        let edgeAssist = nearEdge * verticalShare
+        let radius = 0.0045 - ramp * 0.0027
+        let travel = max(0, distance - radius * (1 - 0.20 * edgeAssist))
         guard travel > 0 else { return .zero }
 
         let fraction = travel / distance
@@ -603,10 +639,9 @@ final class TrackpadModeController: ObservableObject {
         filteredTouchPos.x += filteredDX
         filteredTouchPos.y += filteredDY
 
-        let speedFraction = min(1, max(0, (motionSpeed - 0.18) / 2.6))
-        let ramp = speedFraction * speedFraction * (3 - 2 * speedFraction)
-        let multiplier = dragging ? 0.58 + 0.80 * ramp : 0.45 + 1.85 * ramp
-        return CGPoint(x: filteredDX * gain * multiplier, y: -filteredDY * gain * multiplier)
+        let multiplier = 0.52 + 1.78 * ramp
+        let verticalMultiplier = 1 + edgeAssist * 0.24
+        return CGPoint(x: filteredDX * gain * multiplier, y: -filteredDY * gain * multiplier * verticalMultiplier)
     }
 
     private func interruptSingleFingerGesture() {
@@ -744,6 +779,7 @@ final class TrackpadModeController: ObservableObject {
         if let deadline = scrollContactDeadline, now >= deadline {
             endTwoFingerMotion()
         }
+        let releaseVelocity = scrollMotion.releaseVelocity(at: now)
         let scroll = pendingScroll
         pendingScroll = .zero
         let scrolling = mapGesture.kind == .scroll
@@ -802,8 +838,12 @@ final class TrackpadModeController: ObservableObject {
         if endDrag { releaseDrag() }
         if rightClick { SynthesizedClick.post(button: .right) }
         let direction = naturalScrolling ? 1.0 : -1.0
-        touchScroll.update(CGPoint(x: scroll.x * 900 * direction, y: -scroll.y * 810 * direction),
-                           scrolling: scrolling, touching: touching, now: now)
+        let gainX = 900.0 * direction
+        let gainY = -810.0 * direction
+        touchScroll.update(CGPoint(x: scroll.x * gainX, y: scroll.y * gainY),
+                           scrolling: scrolling, touching: touching, now: now,
+                           releaseVelocity: CGPoint(x: releaseVelocity.x * gainX, y: releaseVelocity.y * gainY),
+                           inverted: naturalScrolling)
         postMapGesture(kind: mapKind, amount: mapAmount, ended: endMap)
 
         if togglePending {
