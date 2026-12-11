@@ -44,6 +44,7 @@ struct TouchScrollOutput {
     static let signature: Int64 = 0x4D4D_5453
     private static let eventSource = CGEventSource(stateID: .hidSystemState)
     private var direct = false
+    var isDirect: Bool { direct }
     private var momentum = false
     private var velocity = CGPoint.zero
     private var bufferedMotion = CGPoint.zero

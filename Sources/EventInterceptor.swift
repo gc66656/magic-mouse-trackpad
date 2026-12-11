@@ -32,6 +32,7 @@ final class EventInterceptor {
     static let shared = EventInterceptor()
 
     private var eventTap: CFMachPort?
+    private var nativeMagicMouseScroll = false
     private var runLoopSource: CFRunLoopSource?
 
     /// メニューバーの状態表示用
@@ -106,6 +107,7 @@ final class EventInterceptor {
         shared.leftButtonDown = false
         shared.rightButtonDown = false
         shared.momentumActive = false
+        nativeMagicMouseScroll = false
         shared.trackpadScrollPassthrough = false
         shared.trackpadMomentumEligibleUntil = -1e9
     }
@@ -190,27 +192,39 @@ final class EventInterceptor {
             if event.getIntegerValueField(.eventSourceUserData) == TouchScrollOutput.signature {
                 return Unmanaged.passUnretained(event)
             }
+            var preserveBothAxes = false
             if shared.trackpadModeActive {
-                // Magic Mouse scrolling comes from contact frames. Only the built-in
-                // trackpad's native sequence and its momentum pass through this path.
                 let builtIn = shared.builtInTrackpadFingerCount >= 2
                     && now - shared.builtInTrackpadLastFrameAt < 0.08
+                // The touch tracker clears eligibility when the pair ends, including
+                // a brief grace interval for an original finger that drops out.
+                let magicMouse = shared.trackpadAllowsMagicMouseScroll && shared.fingerCount > 0
+                    && now - shared.lastFrameAt < 0.08 && !shared.buttonDown
                 let scrollPhase = event.getIntegerValueField(.scrollWheelEventScrollPhase)
                 let momentum = event.getIntegerValueField(.scrollWheelEventMomentumPhase)
                 let active = shared.trackpadScrollPassthrough
-                if momentum == 3, active {
-                    shared.trackpadScrollPassthrough = false
+                if momentum != 0 {
+                    guard active || now <= shared.trackpadMomentumEligibleUntil else { return nil }
+                    preserveBothAxes = nativeMagicMouseScroll
+                    shared.trackpadScrollPassthrough = momentum != 3
                     shared.trackpadMomentumEligibleUntil = -1e9
+                    if momentum == 3 { nativeMagicMouseScroll = false }
                 } else if scrollPhase == 4 || scrollPhase == 8 {
-                    guard active || builtIn else { return nil }
+                    guard active || builtIn || magicMouse else { return nil }
+                    preserveBothAxes = active ? nativeMagicMouseScroll : magicMouse && !builtIn
+                    nativeMagicMouseScroll = preserveBothAxes
                     shared.trackpadScrollPassthrough = false
-                    shared.trackpadMomentumEligibleUntil = now + 0.12
-                } else if builtIn || (momentum == 1 || momentum == 2)
-                            && (active || now <= shared.trackpadMomentumEligibleUntil) {
+                    shared.trackpadMomentumEligibleUntil = scrollPhase == 4 ? now + 0.12 : -1e9
+                } else {
+                    let finishing = active && !shared.buttonDown && shared.fingerCount == 0
+                    guard builtIn || magicMouse || finishing else { return nil }
+                    if builtIn || magicMouse { nativeMagicMouseScroll = magicMouse && !builtIn }
+                    preserveBothAxes = nativeMagicMouseScroll
+                    if magicMouse && !builtIn {
+                        TrackpadModeController.shared.supplementNativeScrollAxes(event)
+                    }
                     shared.trackpadScrollPassthrough = true
                     shared.trackpadMomentumEligibleUntil = -1e9
-                } else if !active || shared.fingerCount > 0 {
-                    return nil
                 }
             }
 
@@ -228,7 +242,7 @@ final class EventInterceptor {
             // 横スクロール無効化: Axis2(横)の3種のデルタ表現(整数生値・整数ポイント値・
             // 固定小数点値)をすべてゼロ化する。慣性フェーズのイベントも同じフィールドを
             // 持つため、この処理だけで横方向の慣性スクロールも止まる。
-            if SettingsStore.shared.verticalScrollOnly {
+            if !preserveBothAxes && SettingsStore.shared.verticalScrollOnly {
                 event.setIntegerValueField(.scrollWheelEventDeltaAxis2, value: 0)
                 event.setIntegerValueField(.scrollWheelEventPointDeltaAxis2, value: 0)
                 event.setDoubleValueField(.scrollWheelEventFixedPtDeltaAxis2, value: 0)
