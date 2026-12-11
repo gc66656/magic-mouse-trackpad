@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Two-finger scrolling uses the native Magic Mouse deltas and momentum whenever macOS supplies them. When an axis is missing, supplement it from the measured finger movement. As the angle changes, blend the missing component gradually so shallow diagonals can pan in both directions.
+- Recognize short horizontal and diagonal strokes with uneven fingertip movement and tolerate a brief missing contact during a two-finger stroke.
+- Lock tap-and-drag to the first deliberate input source for the duration of the gesture. Give optical mouse motion priority when both sources qualify within 12 ms. Preserve the existing touch-drag thresholds, filtering, and acceleration.
+
+### Fixed
+
+- Pause touch-driven pointer motion while a physical mouse button is held so the native left-button drag can select text.
+
 ## v1.20 · 2026-11-30
 
 ### Changed

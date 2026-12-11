@@ -1,46 +1,42 @@
 import CoreGraphics
 
-/// Selects one pointer source during a held drag. Times come from CACurrentMediaTime.
+/// Locks the first deliberate motion source until the held gesture ends.
 struct DragMotionSource {
     enum OpticalDecision { case ignore, begin(CGPoint), continueMoving }
-    enum TouchDecision { case ignore, rebase, move }
+    private enum Owner { case touch, optical }
 
-    private let quietPeriod = 0.10
-    private var lastTouchMotion: Double?
-    private var lastOptical: Double?
+    private let simultaneousWindow = 0.012
+    private var owner: Owner?
+    private var firstTouchMotion: Double?
     private var opticalSampleStart = -Double.infinity
     private var opticalTravel = CGPoint.zero
 
-    mutating func acceptTouch(at time: Double) -> TouchDecision {
-        guard let lastOptical else { return .move }
-        guard time - lastOptical >= quietPeriod else { return .ignore }
-        self.lastOptical = nil
-        return .rebase
-    }
+    var isOpticalDriving: Bool { owner == .optical }
+    var isTouchDriving: Bool { owner == .touch }
 
     mutating func recordTouchMotion(at time: Double) {
-        lastTouchMotion = time
-        opticalSampleStart = -.infinity
-        opticalTravel = .zero
+        if owner == nil, firstTouchMotion == nil {
+            firstTouchMotion = time
+        }
     }
 
-    func isTouchDriving(at time: Double) -> Bool {
-        lastTouchMotion.map { time - $0 < quietPeriod } ?? false
+    /// Keep touch movement buffered just long enough for an overlapping
+    /// optical sample to qualify. A short gesture still drains on release.
+    mutating func canDrain(at time: Double, ending: Bool) -> Bool {
+        if owner == nil, let firstTouchMotion {
+            guard ending || time - firstTouchMotion > simultaneousWindow else { return false }
+            owner = .touch
+        }
+        return true
     }
 
-    mutating func acceptOptical(_ delta: CGPoint, at time: Double, duringDrag: Bool) -> OpticalDecision {
+    mutating func acceptOptical(_ delta: CGPoint, at time: Double) -> OpticalDecision {
         guard delta != .zero else { return .ignore }
-        if lastOptical != nil {
-            lastOptical = time
-            return .continueMoving
-        }
-        if isTouchDriving(at: time) { return .ignore }
-        if duringDrag {
-            lastOptical = time
-            return .begin(delta)
-        }
+        if owner == .optical { return .continueMoving }
+        _ = canDrain(at: time, ending: false)
+        if owner == .touch { return .ignore }
 
-        // While the second touch is still a tap candidate, reject isolated optical jitter.
+        // Require real movement rather than an isolated optical jitter sample.
         if time - opticalSampleStart > 0.045 {
             opticalSampleStart = time
             opticalTravel = .zero
@@ -48,7 +44,7 @@ struct DragMotionSource {
         opticalTravel.x += delta.x
         opticalTravel.y += delta.y
         guard hypot(opticalTravel.x, opticalTravel.y) >= 3 else { return .ignore }
-        lastOptical = time
+        owner = .optical
         return .begin(opticalTravel)
     }
 }

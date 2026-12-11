@@ -29,6 +29,7 @@ final class SharedState {
     private var _convertingToMiddle: Bool = false
     private var _accessibilityGranted: Bool = false
     private var _trackpadModeActive: Bool = false
+    private var _trackpadAllowsMagicMouseScroll = false
     private var _trackpadScrollPassthrough: Bool = false
     private var _trackpadMomentumEligibleUntil: CFTimeInterval = -1e9
     private var _builtInTrackpadFingerCount: Int = 0
@@ -89,6 +90,10 @@ final class SharedState {
     }
 
     /// トラックパッドモード中の2本指スクロールが進行中（慣性を含む）。
+    var trackpadAllowsMagicMouseScroll: Bool {
+        get { withLock { _trackpadAllowsMagicMouseScroll } }
+        set { withLock { _trackpadAllowsMagicMouseScroll = newValue } }
+    }
     var trackpadScrollPassthrough: Bool {
         get { withLock { _trackpadScrollPassthrough } }
         set { withLock { _trackpadScrollPassthrough = newValue } }

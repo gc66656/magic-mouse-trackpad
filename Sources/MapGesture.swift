@@ -17,7 +17,7 @@ struct MapGesture {
     private var firstID: Int32?
     private var secondID: Int32?
     private(set) var kind: Kind?
-    private(set) var scrollDelta = CGPoint.zero
+    private(set) var fallbackScrollDelta = CGPoint.zero
     private var scrollCenter = CGPoint.zero
 
     func tracks(_ touch: MTTouch) -> Bool {
@@ -29,7 +29,7 @@ struct MapGesture {
     }
 
     mutating func update(_ a: MTTouch, _ b: MTTouch, rebaseScroll: Bool = false) -> Double {
-        scrollDelta = .zero
+        fallbackScrollDelta = .zero
         let (first, second) = a.identifier < b.identifier ? (a, b) : (b, a)
         // The surface is narrower across the mouse than along its length.
         let x = Double(first.normalized.position.x) * 0.72
@@ -45,6 +45,7 @@ struct MapGesture {
             secondID = second.identifier
             previous = now
             scrollCenter = now.center
+            if kind == nil { origin = now }
             return 0
         }
         guard let origin, let previous,
@@ -67,7 +68,19 @@ struct MapGesture {
             let mostlyHorizontal = abs(dx) > abs(dy) * 2
             let scrollMotion = scrollMovement(CGPoint(x: dx, y: dy), startingAt: origin.center.y)
             let scrollThreshold = mostlyHorizontal ? 0.006 : 0.008
-            if canTransform, pinch >= 0.041, pinch >= travel * 2.4, pinch > turnTravel * 1.75 {
+            let spreadX = (now.vector.x - origin.vector.x) / 2
+            let spreadY = (now.vector.y - origin.vector.y) / 2
+            let firstMotion = CGPoint(x: dx - spreadX, y: dy - spreadY)
+            let secondMotion = CGPoint(x: dx + spreadX, y: dy + spreadY)
+            let firstDistance = hypot(firstMotion.x, firstMotion.y)
+            let secondDistance = hypot(secondMotion.x, secondMotion.y)
+            let aligned = firstMotion.x * secondMotion.x + firstMotion.y * secondMotion.y
+                > firstDistance * secondDistance * 0.45
+            let coherentSideways = abs(dx) >= abs(dy) * 0.45 && travel >= 0.0055
+                && min(firstDistance, secondDistance) >= 0.0015 && aligned
+            if coherentSideways {
+                kind = .scroll
+            } else if canTransform, pinch >= 0.041, pinch >= travel * 2.4, pinch > turnTravel * 1.75 {
                 kind = .magnify
             } else if canTransform, turn >= 0.24, turnTravel >= 0.023,
                       turnTravel >= travel * 1.25, turnTravel > pinch * 0.95 {
@@ -81,11 +94,12 @@ struct MapGesture {
                 let lessTravel = travel - abs(dx * vectorDX + dy * vectorDY) / (2 * travel)
                 if lessTravel >= (mostlyHorizontal ? 0.0015 : 0.002) {
                     kind = .scroll
-                    scrollCenter = now.center
-                    scrollDelta = scrollMotion
                 }
             }
-            // Consume the motion used to establish intent.
+            if kind == .scroll {
+                scrollCenter = now.center
+                fallbackScrollDelta = filteredAxisMotion(dx: dx, dy: dy)
+            }
             return 0
         }
         switch kind {
@@ -93,16 +107,15 @@ struct MapGesture {
             let dx = now.center.x - scrollCenter.x
             let dy = now.center.y - scrollCenter.y
             let distance = hypot(dx, dy)
-            let frameTravel = hypot(now.center.x - previous.center.x, now.center.y - previous.center.y)
-            // Retain tiny movements so slow deliberate strokes still accumulate.
-            // Reduce the dead zone during faster motion to keep it responsive.
+            let frameX = now.center.x - previous.center.x
+            let frameY = now.center.y - previous.center.y
+            let frameTravel = hypot(frameX, frameY)
             let deadZone = max(0.0003, 0.0014 - frameTravel * 0.15)
             if distance > deadZone {
                 let scale = (distance - deadZone) / distance
-                let motion = CGPoint(x: dx * scale, y: dy * scale)
-                scrollCenter.x += motion.x
-                scrollCenter.y += motion.y
-                scrollDelta = scrollMovement(motion, startingAt: origin.center.y)
+                scrollCenter.x += dx * scale
+                scrollCenter.y += dy * scale
+                fallbackScrollDelta = filteredAxisMotion(dx: dx * scale, dy: dy * scale)
             }
             return 0
         case .magnify:
@@ -127,6 +140,16 @@ struct MapGesture {
         let verticalShare = (vertical - abs(motion.x) * 0.5) / hypot(motion.x, motion.y)
         let boost = forward ? 0.24 + 0.38 * nearEdge : 0.22 + 0.28 * nearEdge
         return CGPoint(x: motion.x, y: motion.y * (1 + boost * verticalShare))
+    }
+
+    /// Suppress cross-axis jitter gradually, with no discrete direction lock.
+    private func filteredAxisMotion(dx: Double, dy: Double) -> CGPoint {
+        func weighted(_ primary: Double, across secondary: Double) -> Double {
+            let ratio = abs(primary) / max(abs(secondary), 0.0001)
+            let t = min(1, max(0, (ratio - 0.06) / 0.26))
+            return primary * t * t * (3 - 2 * t)
+        }
+        return CGPoint(x: weighted(dx, across: dy), y: weighted(dy, across: dx))
     }
 
     private static func angleDelta(_ current: Double, _ previous: Double) -> Double {
