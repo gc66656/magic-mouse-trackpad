@@ -171,6 +171,17 @@ final class EventInterceptor {
             if isSmartMagnify { return nil }
         }
 
+        if type.rawValue == 29, shared.trackpadModeActive,
+           !(shared.builtInTrackpadFingerCount > 0 && now - shared.builtInTrackpadLastFrameAt < 0.08),
+           let subtype = CGEventField(rawValue: 110), event.getIntegerValueField(subtype) == 6,
+           let phaseField = CGEventField(rawValue: 132) {
+            let phase = event.getIntegerValueField(phaseField)
+            if phase != 4, phase != 8,
+               TrackpadModeController.shared.blocksScrollDuringOpticalMotion(at: now) {
+                return nil
+            }
+        }
+
         switch type {
         case .mouseMoved, .leftMouseDragged:
             if type == .leftMouseDragged, shared.convertingToMiddle {
@@ -203,18 +214,21 @@ final class EventInterceptor {
                 let scrollPhase = event.getIntegerValueField(.scrollWheelEventScrollPhase)
                 let momentum = event.getIntegerValueField(.scrollWheelEventMomentumPhase)
                 let active = shared.trackpadScrollPassthrough
+                let opticalMotion = !builtIn && TrackpadModeController.shared.blocksScrollDuringOpticalMotion(at: now)
+                let endsScroll = scrollPhase == 4 || scrollPhase == 8
+                if opticalMotion && !endsScroll && momentum != 3 { return nil }
                 if momentum != 0 {
                     guard active || now <= shared.trackpadMomentumEligibleUntil else { return nil }
                     preserveBothAxes = nativeMagicMouseScroll
                     shared.trackpadScrollPassthrough = momentum != 3
                     shared.trackpadMomentumEligibleUntil = -1e9
                     if momentum == 3 { nativeMagicMouseScroll = false }
-                } else if scrollPhase == 4 || scrollPhase == 8 {
+                } else if endsScroll {
                     guard active || builtIn || magicMouse else { return nil }
                     preserveBothAxes = active ? nativeMagicMouseScroll : magicMouse && !builtIn
                     nativeMagicMouseScroll = preserveBothAxes
                     shared.trackpadScrollPassthrough = false
-                    shared.trackpadMomentumEligibleUntil = scrollPhase == 4 ? now + 0.12 : -1e9
+                    shared.trackpadMomentumEligibleUntil = scrollPhase == 4 && !opticalMotion ? now + 0.12 : -1e9
                 } else {
                     let finishing = active && !shared.buttonDown && shared.fingerCount == 0
                     guard builtIn || magicMouse || finishing else { return nil }

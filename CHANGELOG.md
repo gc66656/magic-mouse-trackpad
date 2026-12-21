@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Prevent accidental two-finger scrolling when the Magic Mouse itself moves with two fingers resting on its surface. A fresh finger stroke can scroll once the mouse stops moving.
+
 ## v1.21 · 2026-12-18
 
 ### Changed
