@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased · 开发中
+## v1.23 · 2026-12-23
 
 ### Added
 

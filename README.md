@@ -1,6 +1,6 @@
 # Magic Mouse Trackpad
 
-[简体中文](README.zh-CN.md) · [v1.22 Downloads](https://github.com/gc66656/magic-mouse-trackpad/releases/tag/v1.22)
+[简体中文](README.zh-CN.md) · [v1.23 Downloads](https://github.com/gc66656/magic-mouse-trackpad/releases/tag/v1.23)
 
 Use an Apple Magic Mouse as a small trackpad. Leave the mouse on your desk and use its touch surface to move the pointer, scroll, zoom, rotate, and drag.
 
@@ -12,7 +12,7 @@ Use an Apple Magic Mouse as a small trackpad. Leave the mouse on your desk and u
 
 ![Animation of a two-finger tap opening a right-click menu.](docs/media/two-finger-right-click.gif)
 
-**Three-finger system gestures (development version).** On the left, the desktop follows the swipe, then returns when the next swipe reverses before release. On the right, pinch with your thumb and two fingers to open Apps, or spread them to show the desktop. See the [development changelog](CHANGELOG.md).
+**Three-finger system gestures.** On the left, the desktop follows the swipe, then returns when the next swipe reverses before release. On the right, pinch with your thumb and two fingers to open Apps, or spread them to show the desktop. See the [changelog](CHANGELOG.md).
 
 ![Animated three-finger desktop swipe, reversal, pinch and spread.](docs/media/three-finger-system-gestures.gif)
 
@@ -26,7 +26,7 @@ The upstream project already moves the pointer from touch input and passes throu
 
 ## Install
 
-1. Download `Magic-Mouse-Trackpad-1.22-macOS.zip` from [Release v1.22](https://github.com/gc66656/magic-mouse-trackpad/releases/tag/v1.22) and extract it.
+1. Download `Magic-Mouse-Trackpad-1.23-macOS.zip` from [Release v1.23](https://github.com/gc66656/magic-mouse-trackpad/releases/tag/v1.23) and extract it.
 2. Move **Magic Mouse Trackpad.app** to Applications and open it. This community build is ad-hoc signed and is not Apple-notarized. If macOS blocks it, review the download and use **System Settings → Privacy & Security → Open Anyway**, or build it from source.
 3. Enable the app in **System Settings → Privacy & Security → Accessibility**. Trackpad Mode starts automatically after permission is available and can be toggled from the menu bar.
 
