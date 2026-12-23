@@ -386,3 +386,12 @@
 "Swipe three fingers to move between desktops and full-screen apps. Slide back before lifting to cancel." = "3本指でスワイプすると、指の動きに合わせてデスクトップやフルスクリーンAppが移動します。指を離す前に戻すとキャンセルできます。";
 "Recommended: animated three-finger space switching, native two-finger space switching off, and two-axis scrolling with momentum." = "3本指の操作スペース切り替えを有効にし、標準の2本指切り替えは無効にします。縦横スクロールと慣性は有効にします。";
 "Native two-finger space switching" = "標準の2本指操作スペース切り替え";
+"Three-finger swipe up: Mission Control" = "3本指で上にスワイプしてMission Controlを開く";
+"Three-finger swipe down: App windows" = "3本指で下にスワイプしてアプリのウインドウを表示";
+"Slide three fingers toward the front of the mouse to see open windows and spaces." = "マウスの先端へ3本指でスワイプすると、開いているウインドウと操作スペースが表示されます。";
+"Slide three fingers toward your wrist to see the active app’s windows." = "手首の方向へ3本指でスワイプすると、現在のアプリのウインドウが表示されます。";
+"Magic Mouse Trackpad について" = "Magic Mouse Trackpad について";
+"Magic Mouse Trackpad" = "Magic Mouse Trackpad";
+"Slide three fingers toward the front for Mission Control. Reverse toward your wrist to switch gestures without lifting." = "3本指を先端に向けて動かすとMission Controlが開きます。指を離さず手首側に戻すと次のジェスチャに移れます。";
+"Slide three fingers toward your wrist for the current app’s windows. Reverse toward the front without lifting." = "3本指を手首側に動かすと現在のアプリのウインドウが表示されます。指を離さず先端側に戻せます。";
+"Rest your thumb below two fingers. Pinch to view apps, then spread to show the desktop without lifting." = "親指を2本の指の下に置きます。つまむとアプリが表示され、指を離さず広げるとデスクトップが表示されます。";

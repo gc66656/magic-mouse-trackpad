@@ -168,3 +168,11 @@
 "Swipe three fingers to move between desktops and full-screen apps. Slide back before lifting to cancel." = "三指横扫可在桌面和全屏 App 之间移动，画面随手指滑动。松手前往回滑可取消。";
 "Recommended: animated three-finger space switching, native two-finger space switching off, and two-axis scrolling with momentum." = "推荐启用跟手的三指桌面切换，关闭系统双指切换，并保留双指横纵滚动和惯性。";
 "Native two-finger space switching" = "系统双指桌面切换";
+"Three-finger swipe up: Mission Control" = "三指上滑打开调度中心";
+"Three-finger swipe down: App windows" = "三指下滑查看当前 App 窗口";
+"Slide three fingers toward the front of the mouse to see open windows and spaces." = "三指朝鼠标前端滑动，查看打开的窗口、桌面和全屏 App。";
+"Slide three fingers toward your wrist to see the active app’s windows." = "三指朝手腕方向滑动，查看当前 App 的所有窗口。";
+"Magic Mouse Trackpad について" = "关于妙控鼠标触控板";
+"Slide three fingers toward the front for Mission Control. Reverse toward your wrist to switch gestures without lifting." = "三指向前滑打开调度中心。手指保持接触，反向滑即可继续操作。";
+"Slide three fingers toward your wrist for the current app’s windows. Reverse toward the front without lifting." = "三指朝手腕滑，查看当前 App 的窗口。手指保持接触，可直接向前反滑。";
+"Rest your thumb below two fingers. Pinch to view apps, then spread to show the desktop without lifting." = "拇指在下、两指在上。向内捏合查看 App，保持接触再张开即可显示桌面。";

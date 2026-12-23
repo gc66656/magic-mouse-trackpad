@@ -328,7 +328,7 @@ final class TouchGestureManager {
                                               toRight: action == .spaceRight, at: now)
                 spaceSwipeMotion = motion
                 DockGesture.beginSpaceSwipe(toRight: action == .spaceRight, progress: motion.progress)
-            case .showApps, .showDesktop:
+            case .missionControl, .appWindows, .showApps, .showDesktop:
                 DispatchQueue.main.async { ActionExecutor.performSystemGesture(action) }
             }
         }

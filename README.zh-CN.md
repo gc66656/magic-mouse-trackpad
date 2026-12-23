@@ -1,5 +1,7 @@
 # 妙控鼠标触控板
 
+<img src="docs/media/app-icon.png" width="80" alt="Magic Mouse Trackpad icon">
+
 [English](README.md) · [下载 1.23](https://github.com/gc66656/magic-mouse-trackpad/releases/tag/v1.23)
 
 把苹果妙控鼠标当作一块小触控板。鼠标可以留在桌面原地，用表面触控移动光标、滚动、缩放、旋转和拖拽。
@@ -15,6 +17,10 @@
 **三指系统手势。** 左侧演示桌面跟随手指滑动，以及抬手前往回滑取消切换。右侧演示拇指加两指捏合打开 App 列表、张开显示桌面。详见[开发日志](CHANGELOG.md)。
 
 ![三指横扫切换桌面、回滑取消，以及捏合和张开的示意动图。](docs/media/three-finger-system-gestures.gif)
+
+**三指上下滑。** 左侧从上滑打开调度中心开始，右侧从下滑查看当前 App 的窗口开始。三指保持接触即可反向继续，捏合与张开也可以连续做。功能已纳入最新源码。
+
+![三指上下滑动示意 / Three-finger vertical swipe animation](docs/media/three-finger-vertical-gestures.gif)
 
 ## 和上游版本的区别
 

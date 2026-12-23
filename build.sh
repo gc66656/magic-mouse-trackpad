@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 
 export CLANG_MODULE_CACHE_PATH="$PWD/.build/module-cache"
 
-APP="${APP_NAME:-Magic Mouse Toolkit.app}"
+APP="${APP_NAME:-Magic Mouse Trackpad.app}"
 APP_INFO_PLIST="${APP_INFO_PLIST:-Info.plist}"
 BIN="MagicMouseToolkit"
 BUILD_DIR="${BUILD_DIR:-build}"
@@ -29,6 +29,7 @@ rm -rf "$BUILD_DIR/$APP"
 mkdir -p "$BUILD_DIR/$APP/Contents/MacOS" "$BUILD_DIR/$APP/Contents/Resources"
 cp "$APP_INFO_PLIST" "$BUILD_DIR/$APP/Contents/Info.plist"
 cp "$BUILD_DIR/$BIN" "$BUILD_DIR/$APP/Contents/MacOS/"
+cp Resources/AppIcon.icns "$BUILD_DIR/$APP/Contents/Resources/"
 cp -R Resources/en.lproj Resources/ja.lproj Resources/zh-Hans.lproj "$BUILD_DIR/$APP/Contents/Resources/"
 
 # iCloud Drive 配下では com.apple.FinderInfo / fileprovider 拡張属性が

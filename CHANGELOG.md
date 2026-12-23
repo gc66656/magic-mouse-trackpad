@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased · 开发中
+
+- Swipe up with three fingers for Mission Control, or down for the active app’s windows. Reverse either vertical motion or alternate pinch and spread while the same three fingers stay on the mouse. Horizontal Space swipes and two-finger scrolling keep their existing behavior.
+- Update the in-app animations and README GIFs to show continuous motion. Add the centered mouse and translucent pinch gesture app icon.
+
+- 三指上滑打开调度中心，下滑查看当前 App 窗口。上下滑、捏合和张开都可以保持三指接触并反向切换。三指横扫和双指滚动沿用原有逻辑。
+- 更新内置动画和 README 动图，演示不抬手的连续操作。加入侧视鼠标与半透明捏合手势的新图标。
+
 ## v1.23 · 2026-12-23
 
 ### Added

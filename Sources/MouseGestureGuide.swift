@@ -25,8 +25,12 @@ struct MouseGestureGuide: View {
                             instruction: "Rest two fingers on the surface and press the mouse down. This defaults to left-click unless two-finger middle-click is enabled.")
                     gesture("Three-finger swipe between spaces", demo: .spaces,
                             instruction: "Swipe three fingers to move between desktops and full-screen apps. Slide back before lifting to cancel.")
+                    gesture("Three-finger swipe up: Mission Control", demo: .missionControl,
+                            instruction: "Slide three fingers toward the front for Mission Control. Reverse toward your wrist to switch gestures without lifting.")
+                    gesture("Three-finger swipe down: App windows", demo: .appWindows,
+                            instruction: "Slide three fingers toward your wrist for the current app’s windows. Reverse toward the front without lifting.")
                     gesture("Three-finger pinch and spread", demo: .pinch,
-                            instruction: "Place your thumb near the wrist end and two fingers above it. Pinch to view apps or spread to show the desktop.")
+                            instruction: "Rest your thumb below two fingers. Pinch to view apps, then spread to show the desktop without lifting.")
                 }
             }
             .frame(height: 390)
@@ -59,7 +63,7 @@ struct MouseGestureGuide: View {
 
 private struct GestureDemo: View {
     enum Kind {
-        case pointer, drag, pan, rightClick, leftClick, spaces, pinch
+        case pointer, drag, pan, rightClick, leftClick, spaces, missionControl, appWindows, pinch
     }
 
     let kind: Kind
@@ -82,9 +86,17 @@ private struct GestureDemo: View {
             let spaceOffset = -70 * (returningSwipe ? 1 - spaceProgress : spaceProgress)
             let reversing = time >= 1.5
             let pinchProgress = reversing ? progress(time, from: 1.75, to: 2.48) : 1 - progress(time, from: 0.28, to: 1.0)
+            let verticalWindowDemo = kind == .missionControl || kind == .appWindows
+            let verticalProgress = progress(time, from: 0.31, to: 0.98)
+            let verticalReverse = progress(time, from: 1.33, to: 2.35)
+            let reverseOverview = verticalReverse > 0.54
+            let showsOverview = (kind == .missionControl) != reverseOverview
+            let windowProgress = max(verticalProgress, verticalReverse)
+            let verticalOffset = (kind == .missionControl ? -1.0 : 1.0) * (18 * verticalProgress - 36 * verticalReverse)
             let touching = switch kind {
+            case .missionControl, .appWindows: (0.18..<2.64).contains(time)
             case .spaces: (0.12..<0.98).contains(time) || (1.60..<2.49).contains(time)
-            case .pinch: (0.15..<1.15).contains(time) || (1.60..<2.63).contains(time)
+            case .pinch: (0.15..<2.63).contains(time)
             case .pointer, .pan: (0.38..<2.06).contains(time)
             case .leftClick: (0.40..<1.24).contains(time)
             case .drag: (0.28..<0.56).contains(time) || (0.80..<2.06).contains(time)
@@ -121,11 +133,32 @@ private struct GestureDemo: View {
                         .frame(width: 81, height: 62)
                         .clipped()
                         .position(x: 111, y: 48)
+                    case .missionControl, .appWindows:
+                        if showsOverview {
+                            HStack(spacing: 3) {
+                                ForEach(0..<3) { index in
+                                    RoundedRectangle(cornerRadius: 2)
+                                        .fill(Color.accentColor.opacity(index == 0 ? 0.65 : 0.20))
+                                        .frame(width: 16, height: 9)
+                                }
+                            }
+                            .opacity(windowProgress)
+                            .position(x: 111, y: 27)
+                        }
+                        ForEach(0..<3) { index in
+                            let distance = Double(index - 1) * 22 * windowProgress
+                            let color = showsOverview && index != 1 ? Color.teal : Color.accentColor
+                            RoundedRectangle(cornerRadius: 4)
+                                .fill(color.opacity(0.22 + 0.13 * Double(index)))
+                                .strokeBorder(color.opacity(0.65))
+                                .frame(width: 34 - 13 * windowProgress, height: 24 - 7 * windowProgress)
+                                .position(x: 111 + distance, y: 47 + 6 * windowProgress)
+                        }
                     case .pinch:
-                        Image(systemName: reversing ? "macwindow" : "square.grid.3x3.fill")
+                        Image(systemName: time >= 2.13 ? "macwindow" : "square.grid.3x3.fill")
                             .font(.system(size: 24))
                             .foregroundStyle(Color.accentColor)
-                            .opacity(reversing ? progress(time, from: 2.0, to: 2.45) : progress(time, from: 0.6, to: 1.0))
+                            .opacity(progress(time, from: 0.6, to: 1.0))
                             .position(x: 111, y: 48)
                     case .pointer:
                         Image(systemName: "cursorarrow")
@@ -188,6 +221,12 @@ private struct GestureDemo: View {
                     ForEach(0..<3) { index in
                         contact(touching)
                             .position(x: 25 + spaceDirection * min(12, 16 * spaceProgress) + 11 * Double(index), y: 43)
+                    }
+                } else if verticalWindowDemo {
+                    ForEach(0..<3) { index in
+                        contact(touching)
+                            .position(x: 24 + 11 * Double(index),
+                                      y: 47 + verticalOffset)
                     }
                 } else if kind == .pinch {
                     let spread = 9 + 4 * pinchProgress

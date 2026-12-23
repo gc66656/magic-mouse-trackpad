@@ -1,5 +1,7 @@
 # Magic Mouse Trackpad
 
+<img src="docs/media/app-icon.png" width="80" alt="Magic Mouse Trackpad icon">
+
 [简体中文](README.zh-CN.md) · [v1.23 Downloads](https://github.com/gc66656/magic-mouse-trackpad/releases/tag/v1.23)
 
 Use an Apple Magic Mouse as a small trackpad. Leave the mouse on your desk and use its touch surface to move the pointer, scroll, zoom, rotate, and drag.
@@ -15,6 +17,10 @@ Use an Apple Magic Mouse as a small trackpad. Leave the mouse on your desk and u
 **Three-finger system gestures.** On the left, the desktop follows the swipe, then returns when the next swipe reverses before release. On the right, pinch with your thumb and two fingers to open Apps, or spread them to show the desktop. See the [changelog](CHANGELOG.md).
 
 ![Animated three-finger desktop swipe, reversal, pinch and spread.](docs/media/three-finger-system-gestures.gif)
+
+**Three-finger vertical gestures.** The left panel starts with an upward swipe for Mission Control. The right panel starts with a downward swipe for the active app’s windows. Keep the same three fingers on the mouse and reverse direction to continue. Pinch and spread can also alternate without lifting. Available from the latest source.
+
+![三指上下滑动示意 / Three-finger vertical swipe animation](docs/media/three-finger-vertical-gestures.gif)
 
 ## What sets Magic Mouse Trackpad apart
 

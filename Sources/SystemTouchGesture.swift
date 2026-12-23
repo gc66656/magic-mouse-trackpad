@@ -3,12 +3,16 @@ import Foundation
 
 struct SystemTouchGesture {
     enum Action: Equatable {
-        case spaceLeft, spaceRight, showApps, showDesktop
+        case spaceLeft, spaceRight, missionControl, appWindows, showApps, showDesktop
 
         var localizedDescription: String {
             switch self {
             case .spaceLeft, .spaceRight:
                 return NSLocalizedString("Three-finger swipe between spaces", comment: "System gesture event")
+            case .missionControl:
+                return NSLocalizedString("Three-finger swipe up: Mission Control", comment: "System gesture event")
+            case .appWindows:
+                return NSLocalizedString("Three-finger swipe down: App windows", comment: "System gesture event")
             case .showApps:
                 return NSLocalizedString("Three-finger pinch: Show Apps", comment: "System gesture event")
             case .showDesktop:
@@ -24,6 +28,8 @@ struct SystemTouchGesture {
     private var previousFrame: [Int32: CGPoint] = [:]
     private var previousAt = -Double.infinity
     private var peak = 0
+    private var continuousAction: Action?
+    private var continuousBaselineAt = 0.0
     private(set) var recognizedFingerCount = 0
     private(set) var swipeDisplacement = 0.0
     private(set) var consumed = false
@@ -38,7 +44,13 @@ struct SystemTouchGesture {
             self = Self()
             return nil
         }
-        guard !consumed, !ignoredUntilRelease else { return nil }
+        guard !ignoredUntilRelease else { return nil }
+        if consumed {
+            if blocked { continuousAction = nil }
+            guard let action = continuousAction else { return nil }
+            return continueGesture(action, contacts: contacts, at: time)
+        }
+
         if blocked {
             self = Self()
             return nil
@@ -79,12 +91,71 @@ struct SystemTouchGesture {
 
         guard time - startedAt >= 0.025 else { return nil }
         let pinchAction = count == 3 ? pinch(contacts) : nil
-        let action = pinchAction ?? (swipeEnabled ? swipe(contacts) : nil)
-        if action != nil {
+        let action = pinchAction
+            ?? (swipeEnabled ? swipe(contacts) : nil)
+            ?? (count == 3 ? verticalSwipe(contacts) : nil)
+        if let action {
             consumed = true
             recognizedFingerCount = 3
+            switch action {
+            case .missionControl, .appWindows, .showApps, .showDesktop:
+                continuousAction = action
+                initial = contacts
+                continuousBaselineAt = time
+                lastCompleteFrame = time
+            case .spaceLeft, .spaceRight:
+                break
+            }
         }
         return action
+    }
+
+    private mutating func continueGesture(_ action: Action, contacts: [Int32: CGPoint], at time: Double) -> Action? {
+        if contacts.count > 3 || !contacts.keys.allSatisfy({ initial[$0] != nil }) {
+            continuousAction = nil
+            return nil
+        }
+        guard contacts.count == 3 else { return nil }
+        if time - lastCompleteFrame > 0.15 {
+            initial = contacts
+            continuousBaselineAt = time
+        }
+        lastCompleteFrame = time
+
+        // Follow the furthest point in the first direction. A new action
+        // requires a deliberate motion away from that point with the same fingers.
+        if continuingInSameDirection(action, contacts: contacts) {
+            initial = contacts
+            continuousBaselineAt = time
+            return nil
+        }
+        guard time - continuousBaselineAt >= 0.025 else { return nil }
+        let next = pinch(contacts) ?? verticalSwipe(contacts)
+        guard let next, next != action else { return nil }
+        continuousAction = next
+        initial = contacts
+        continuousBaselineAt = time
+        return next
+    }
+
+    private func continuingInSameDirection(_ action: Action, contacts: [Int32: CGPoint]) -> Bool {
+        switch action {
+        case .missionControl, .appWindows:
+            let vertical = contacts.reduce(CGFloat.zero) { result, item in
+                result + item.value.y - (initial[item.key]?.y ?? item.value.y)
+            }
+            return action == .missionControl ? vertical > 0.004 : vertical < -0.004
+        case .showApps, .showDesktop:
+            guard let thumbID, let startThumb = initial[thumbID], let currentThumb = contacts[thumbID] else { return false }
+            let change = initial.reduce(CGFloat.zero) { result, item in
+                guard item.key != thumbID, let current = contacts[item.key] else { return result }
+                return result + hypot(current.x - currentThumb.x, current.y - currentThumb.y)
+                    - hypot(item.value.x - startThumb.x, item.value.y - startThumb.y)
+            }
+            return action == .showApps ? change < -0.004 : change > 0.004
+        case .spaceLeft, .spaceRight:
+            return false
+        }
     }
 
     private mutating func swipe(_ contacts: [Int32: CGPoint]) -> Action? {
@@ -106,6 +177,18 @@ struct SystemTouchGesture {
         }
         swipeDisplacement = Double(x)
         return x > 0 ? .spaceLeft : .spaceRight
+    }
+
+    private func verticalSwipe(_ contacts: [Int32: CGPoint]) -> Action? {
+        let deltas = contacts.compactMap { id, current in
+            initial[id].map { CGPoint(x: current.x - $0.x, y: current.y - $0.y) }
+        }
+        let y = deltas.reduce(0) { $0 + $1.y } / 3
+        let horizontalTravel = deltas.reduce(0) { $0 + abs($1.x) } / 3
+        let direction: CGFloat = y > 0 ? 1 : -1
+        guard abs(y) >= 0.061, abs(y) >= 1.5 * horizontalTravel,
+              deltas.allSatisfy({ direction * $0.y >= 0.027 }) else { return nil }
+        return y > 0 ? .missionControl : .appWindows
     }
 
     private var thumbID: Int32? {

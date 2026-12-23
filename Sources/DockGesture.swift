@@ -18,6 +18,14 @@ enum DockGesture {
         notifyDock?("com.apple.showdesktop.awake" as CFString, 0) == 0
     }
 
+    static func showMissionControl() -> Bool {
+        notifyDock?("com.apple.expose.awake" as CFString, 0) == 0
+    }
+
+    static func showAppWindows() -> Bool {
+        notifyDock?("com.apple.expose.front.awake" as CFString, 0) == 0
+    }
+
     // Only the output queue accesses the active direction. Touch callbacks
     // enqueue phases in arrival order, including the final release or cancel.
     private static var swipeSign: Double?

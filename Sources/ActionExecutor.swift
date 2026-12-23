@@ -18,6 +18,10 @@ enum ActionExecutor {
             DockGesture.switchSpace(toRight: false)
         case .spaceRight:
             DockGesture.switchSpace(toRight: true)
+        case .missionControl:
+            DockGesture.report(success: DockGesture.showMissionControl())
+        case .appWindows:
+            DockGesture.report(success: DockGesture.showAppWindows())
         case .showApps:
             let applications = URL(fileURLWithPath: "/System/Applications", isDirectory: true)
             for name in ["Apps.app", "Launchpad.app"] {

@@ -66,6 +66,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 switch gesture {
                 case "right": ActionExecutor.performSystemGesture(.spaceRight)
                 case "left": ActionExecutor.performSystemGesture(.spaceLeft)
+                case "up": ActionExecutor.performSystemGesture(.missionControl)
+                case "down": ActionExecutor.performSystemGesture(.appWindows)
                 case "desktop": ActionExecutor.performSystemGesture(.showDesktop)
                 default: break
                 }
@@ -169,7 +171,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func setupMenuBar() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = item.button {
-            button.image = NSImage(systemSymbolName: "magicmouse", accessibilityDescription: "Magic Mouse Toolkit")
+            button.image = NSImage(systemSymbolName: "magicmouse", accessibilityDescription: "Magic Mouse Trackpad")
             button.image?.isTemplate = true
         }
         item.menu = buildMenu()
@@ -227,7 +229,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         menu.addItem(.separator())
 
-        let aboutItem = NSMenuItem(title: NSLocalizedString("Magic Mouse Toolkit について", comment: "メニューバー項目"), action: #selector(showAbout), keyEquivalent: "")
+        let aboutItem = NSMenuItem(title: NSLocalizedString("Magic Mouse Trackpad について", comment: "メニューバー項目"), action: #selector(showAbout), keyEquivalent: "")
         aboutItem.target = self
         menu.addItem(aboutItem)
 
