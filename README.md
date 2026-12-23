@@ -12,6 +12,10 @@ Use an Apple Magic Mouse as a small trackpad. Leave the mouse on your desk and u
 
 ![Animation of a two-finger tap opening a right-click menu.](docs/media/two-finger-right-click.gif)
 
+**Three-finger system gestures (development version).** On the left, the desktop follows the swipe, then returns when the next swipe reverses before release. On the right, pinch with your thumb and two fingers to open Apps, or spread them to show the desktop. See the [development changelog](CHANGELOG.md).
+
+![Animated three-finger desktop swipe, reversal, pinch and spread.](docs/media/three-finger-system-gestures.gif)
+
 ## What sets Magic Mouse Trackpad apart
 
 The upstream project already moves the pointer from touch input and passes through the Magic Mouse’s native scroll events during a two-finger gesture. Magic Mouse Trackpad builds on this with explicit single-finger double-click recognition, tap-to-drag, and two-axis scrolling that uses native deltas where available and fills in missing movement from the touch positions. Compatible design apps can use those two axes to pan freely, including diagonally. [Magic Mouse Toolkit by mori0818](https://github.com/mori0818/magic-mouse-toolkit)

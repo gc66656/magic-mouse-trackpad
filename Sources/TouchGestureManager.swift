@@ -146,6 +146,7 @@ final class DebugFeed: ObservableObject {
     /// DisclosureGroup が開いている間だけ true。false の間は push が即座に無視される。
     @Published var isActive: Bool = false
     @Published var currentFingerCount: Int = 0
+    @Published var rawContactCount: Int = 0
     @Published var latestTouchX: Float = 0
     @Published var latestTouchY: Float = 0
     @Published var lastAttempt: [TapConditionResult] = []
@@ -166,12 +167,13 @@ final class DebugFeed: ObservableObject {
         DispatchQueue.main.async { self.lastAttempt = conditions }
     }
 
-    func pushTouchState(fingerCount: Int, x: Float, y: Float) {
+    func pushTouchState(fingerCount: Int, rawCount: Int, x: Float, y: Float) {
         guard isActive else { return }
         DispatchQueue.main.async {
-            self.currentFingerCount = fingerCount
-            self.latestTouchX = x
-            self.latestTouchY = y
+            if self.rawContactCount != rawCount { self.rawContactCount = rawCount }
+            if self.currentFingerCount != fingerCount { self.currentFingerCount = fingerCount }
+            if self.latestTouchX != x { self.latestTouchX = x }
+            if self.latestTouchY != y { self.latestTouchY = y }
         }
     }
 }
@@ -183,6 +185,8 @@ final class TouchGestureManager {
     static let shared = TouchGestureManager()
 
     private let queue = DispatchQueue(label: "com.mori0818.magicmousetoolkit.touch.pending")
+    private var systemGesture = SystemTouchGesture()
+    private var spaceSwipeMotion: SpaceSwipeMotion?
     private var activeTouches: [Int32: TouchTrack] = [:]
 
     // 同時タップ判定用の保留グループ（2本指・3本指共通、専用タイマー1本を使い回す）。
@@ -213,7 +217,15 @@ final class TouchGestureManager {
         let now = CACurrentMediaTime()
 
         if !settings.enabled {
+            finishSpaceSwipe(at: now, cancelled: true)
+            systemGesture = SystemTouchGesture()
             SharedState.shared.fingerCount = 0
+            activeTouches.removeAll()
+            clearPendingGroup()
+            return
+        }
+
+        if handleSystemGesture(touches, at: now, swipeEnabled: settings.threeFingerSpaceSwipe) {
             activeTouches.removeAll()
             clearPendingGroup()
             return
@@ -262,7 +274,76 @@ final class TouchGestureManager {
 
         SharedState.shared.fingerCount = count
         SharedState.shared.lastFrameAt = now
-        DebugFeed.shared.pushTouchState(fingerCount: count, x: latestX, y: latestY)
+        DebugFeed.shared.pushTouchState(fingerCount: count, rawCount: touches.count, x: latestX, y: latestY)
+    }
+
+    private func handleSystemGesture(_ touches: UnsafeBufferPointer<MTTouch>, at now: Double, swipeEnabled: Bool) -> Bool {
+        let shared = SharedState.shared
+        let wasConsumed = systemGesture.consumed
+        if touches.count < 3, !wasConsumed, !systemGesture.isTracking { return false }
+        var contacts: [Int32: CGPoint] = [:]
+        var entering: [Int32: CGPoint] = [:]
+        var confirmedCount = 0
+        for touch in touches {
+            let point = touch.normalized.position
+            let location = CGPoint(x: CGFloat(point.x), y: CGFloat(point.y))
+            switch touch.state {
+            case 4:
+                confirmedCount += 1
+                contacts[touch.identifier] = location
+            case 3:
+                contacts[touch.identifier] = location
+            case 2:
+                entering[touch.identifier] = location
+            default:
+                break
+            }
+        }
+        let blocked = !shared.accessibilityGranted || shared.buttonDown
+            || (shared.trackpadModeActive && TrackpadModeController.shared.hasActiveDrag)
+        if var motion = spaceSwipeMotion {
+            if blocked || !swipeEnabled || contacts.count > 3 {
+                finishSpaceSwipe(at: now, cancelled: true)
+            } else if motion.sample(contacts, at: now) {
+                spaceSwipeMotion = motion
+                DockGesture.updateSpaceSwipe(progress: motion.progress)
+            } else {
+                let replacedContact = contacts.count >= 2
+                finishSpaceSwipe(at: now, cancelled: replacedContact || !motion.shouldFinish(at: now))
+            }
+        }
+        if let action = systemGesture.update(contacts, entering: entering, at: now, blocked: blocked, swipeEnabled: swipeEnabled) {
+            if shared.trackpadModeActive {
+                TrackpadModeController.shared.cancelTouchTrackingForSystemGesture()
+            }
+            MMTLog.log("System touch gesture: \(action), gestureFingers=\(systemGesture.recognizedFingerCount), contacts=\(contacts.count), confirmed=\(confirmedCount)")
+            DebugFeed.shared.pushEvent(String(
+                format: NSLocalizedString("Recognized: %@", comment: "System gesture recognized"),
+                action.localizedDescription
+            ))
+            switch action {
+            case .spaceLeft, .spaceRight:
+                let motion = SpaceSwipeMotion(contacts: contacts, contactIDs: systemGesture.swipeContactIDs,
+                                              displacement: systemGesture.swipeDisplacement,
+                                              toRight: action == .spaceRight, at: now)
+                spaceSwipeMotion = motion
+                DockGesture.beginSpaceSwipe(toRight: action == .spaceRight, progress: motion.progress)
+            case .showApps, .showDesktop:
+                DispatchQueue.main.async { ActionExecutor.performSystemGesture(action) }
+            }
+        }
+        guard wasConsumed || systemGesture.consumed else { return false }
+        shared.fingerCount = confirmedCount
+        shared.lastFrameAt = now
+        let point = touches.last(where: { $0.state == 4 })?.normalized.position
+        DebugFeed.shared.pushTouchState(fingerCount: confirmedCount, rawCount: touches.count, x: point?.x ?? 0, y: point?.y ?? 0)
+        return true
+    }
+
+    private func finishSpaceSwipe(at now: Double, cancelled: Bool) {
+        guard let motion = spaceSwipeMotion else { return }
+        spaceSwipeMotion = nil
+        DockGesture.endSpaceSwipe(progress: motion.progress, velocity: motion.releaseVelocity(at: now), cancelled: cancelled)
     }
 
     private func updateTrack(for touch: MTTouch, at now: CFTimeInterval, hasMultipleContacts: Bool, settings: SettingsSnapshot) {

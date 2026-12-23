@@ -29,7 +29,7 @@ rm -rf "$BUILD_DIR/$APP"
 mkdir -p "$BUILD_DIR/$APP/Contents/MacOS" "$BUILD_DIR/$APP/Contents/Resources"
 cp "$APP_INFO_PLIST" "$BUILD_DIR/$APP/Contents/Info.plist"
 cp "$BUILD_DIR/$BIN" "$BUILD_DIR/$APP/Contents/MacOS/"
-cp -R Resources/en.lproj Resources/zh-Hans.lproj "$BUILD_DIR/$APP/Contents/Resources/"
+cp -R Resources/en.lproj Resources/ja.lproj Resources/zh-Hans.lproj "$BUILD_DIR/$APP/Contents/Resources/"
 
 # iCloud Drive 配下では com.apple.FinderInfo / fileprovider 拡張属性が
 # 署名の直前に再付与されることがあり codesign が失敗するため、リトライ付きで署名する

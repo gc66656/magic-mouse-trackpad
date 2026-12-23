@@ -12,6 +12,10 @@
 
 ![双指轻点后弹出右键菜单的示意动图。](docs/media/two-finger-right-click.gif)
 
+**三指系统手势（开发版）。** 左侧演示桌面跟随手指滑动，以及抬手前往回滑取消切换。右侧演示拇指加两指捏合打开 App 列表、张开显示桌面。详见[开发日志](CHANGELOG.md)。
+
+![三指横扫切换桌面、回滑取消，以及捏合和张开的示意动图。](docs/media/three-finger-system-gestures.gif)
+
 ## 和上游版本的区别
 
 上游已经支持用触摸移动光标，也会在双指手势中放行 Magic Mouse 的原生滚动事件。Magic Mouse Trackpad 在此基础上加入了明确的单指双击识别和轻点拖拽，并改进了连续横纵滚动，保留 macOS 发出的位移，再根据触点位置补足缺失方向的位移。支持这种输入的设计软件可以用它自由平移画布，包括斜向移动。 [mori0818 的 Magic Mouse Toolkit](https://github.com/mori0818/magic-mouse-toolkit)

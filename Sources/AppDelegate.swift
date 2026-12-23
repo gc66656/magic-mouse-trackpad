@@ -56,11 +56,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(willSleep), name: NSWorkspace.willSleepNotification, object: nil)
 
-        // UI検証用(MMT_DISABLE_TAPと同じenv切り分けパターン)。
-        // 通常起動では何もしない。1にすると起動直後に設定ウィンドウを開く
-        // (スクリーンショットによるデザイン確認のため。2026-07-10)
-        if ProcessInfo.processInfo.environment["MMT_OPEN_SETTINGS"] == "1" {
+        if !UserDefaults.standard.bool(forKey: MouseGestureGuide.automaticDisplayKey)
+            || ProcessInfo.processInfo.environment["MMT_OPEN_SETTINGS"] == "1" {
             DispatchQueue.main.async { [weak self] in self?.openSettings() }
+        }
+
+        if let gesture = ProcessInfo.processInfo.environment["MMT_SELFTEST_DOCK_GESTURE"] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                switch gesture {
+                case "right": ActionExecutor.performSystemGesture(.spaceRight)
+                case "left": ActionExecutor.performSystemGesture(.spaceLeft)
+                case "desktop": ActionExecutor.performSystemGesture(.showDesktop)
+                default: break
+                }
+            }
         }
 
         // クリック合成経路の自己診断(2026-07-11 リグレッション調査用)。

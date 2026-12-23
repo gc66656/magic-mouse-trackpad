@@ -3,7 +3,7 @@ import IOKit
 /// IORegistry から外部 Magic Mouse のバッテリー残量を取得する。
 /// メニューを開いたタイミングでのみ呼ぶため、ポーリングやキャッシュは持たない。
 enum BatteryMonitor {
-    private static let knownMagicMouseProductIDs: Set<Int> = [617, 781]
+    private static let knownMagicMouseProductIDs: Set<Int> = [617, 781, 803]
 
     /// 外部マウスのバッテリー残量（%）。未接続または取得不能なら nil。
     static func mouseBatteryPercent() -> Int? {
@@ -14,7 +14,6 @@ enum BatteryMonitor {
         }
         defer { IOObjectRelease(iterator) }
 
-        var candidates: [(percent: Int, productID: Int?)] = []
         var service = IOIteratorNext(iterator)
         while service != 0 {
             let currentService = service
@@ -30,17 +29,16 @@ enum BatteryMonitor {
                 )?.takeRetainedValue()
             }
 
-            let builtIn = (property("Built-In") as? Bool) ?? false
-            guard !builtIn, let percent = property("BatteryPercent") as? Int else { continue }
-            candidates.append((percent: percent, productID: property("ProductID") as? Int))
+            let builtIn = property("Built-In") as? Bool ?? false
+            let name = property("Product") as? String ?? ""
+            let vendor = property("VendorID") as? Int
+            let productID = property("ProductID") as? Int
+            let knownDevice = (vendor == 76 || vendor == 0x05ac)
+                && productID.map { knownMagicMouseProductIDs.contains($0) } == true
+            guard !builtIn, knownDevice || name.localizedCaseInsensitiveContains("Magic Mouse"),
+                  let percent = property("BatteryPercent") as? Int, (0...100).contains(percent) else { continue }
+            return percent
         }
-
-        guard !candidates.isEmpty else { return nil }
-        if candidates.count == 1 { return candidates[0].percent }
-
-        return candidates.first {
-            guard let productID = $0.productID else { return false }
-            return knownMagicMouseProductIDs.contains(productID)
-        }?.percent ?? candidates[0].percent
+        return nil
     }
 }

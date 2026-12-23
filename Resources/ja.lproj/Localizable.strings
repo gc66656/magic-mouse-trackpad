@@ -356,3 +356,33 @@
 /* マクロ録画中の件数表示 */
 "録画中… %dイベント" = "録画中… %dイベント";
 
+"Gesture Guide" = "ジェスチャーガイド";
+"One-finger double-tap and drag" = "1本指のダブルタップでドラッグ";
+"In Trackpad Mode, lightly tap twice. Keep your finger down on the second tap and slide to drag. Lift to release." = "トラックパッドモードで軽く2回タップし、2回目は指を離さずに動かすとドラッグできます。指を離すと終了します。";
+"Two-finger scroll and pan" = "2本指でスクロールとパン";
+"Slide two fingers together to scroll. On a canvas that supports two-axis scrolling, slide in any direction to pan." = "2本指をそろえて動かすとスクロールできます。縦横のスクロールに対応するキャンバスでは、任意の方向に移動できます。";
+"Two-finger tap for right-click" = "2本指タップで右クリック";
+"In Trackpad Mode, lightly tap with both fingers at the same time, without pressing the mouse." = "トラックパッドモードで、マウスを押し込まずに2本指で同時に軽くタップします。";
+"Never show automatically" = "今後は自動表示しない";
+"Done" = "完了";
+"One-finger slide to move the pointer" = "1本指のスライドでポインターを移動";
+"In Trackpad Mode, slide one finger across the surface to move the pointer while the mouse stays still." = "トラックパッドモードで、マウス本体を動かさずに表面を1本指でなぞるとポインターを移動できます。";
+"Two-finger press for left-click" = "2本指で押し込んで左クリック";
+"Rest two fingers on the surface and press the mouse down. This defaults to left-click unless two-finger middle-click is enabled." = "表面に2本指を置き、マウスを押し込みます。既定では左クリックで、2本指のミドルクリックを有効にすると中クリックになります。";
+"Three-finger swipe between spaces" = "3本指のスワイプで操作スペースを切り替え";
+"Trackpad tap" = "トラックパッドモード：1本指タップ";
+"Trackpad double-tap" = "トラックパッドモード：ダブルタップ";
+"Trackpad two-finger tap" = "トラックパッドモード：2本指タップ";
+"Confirmed contacts: %d · Raw rows: %d" = "確定した接触：%d · 生データ：%d";
+"Three-finger pinch and spread" = "3本指でピンチイン／ピンチアウト";
+"Place your thumb near the wrist end and two fingers above it. Pinch to view apps or spread to show the desktop." = "親指を手首側に置き、残りの2本を上に並べます。つまむとアプリ、広げるとデスクトップが表示されます。";
+"Three-finger pinch: Show Apps" = "3本指のピンチイン：アプリを表示";
+"Three-finger spread: Show Desktop" = "3本指のピンチアウト：デスクトップを表示";
+"Switch spaces with three fingers" = "3本指のスワイプで操作スペースを切り替え";
+"Three fingers replace the macOS two-finger space swipe. Turn it off in Mouse → More Gestures to keep two fingers for scrolling." = "macOSの2本指スワイプを3本指で代替します。「マウス」→「その他のジェスチャ」で標準の切り替えをオフにすると、2本指はスクロールに使えます。";
+"Recognized: %@" = "認識：%@";
+"Dock gesture sent" = "Dockにジェスチャを送信";
+"Could not send Dock gesture" = "Dockにジェスチャを送信できません";
+"Swipe three fingers to move between desktops and full-screen apps. Slide back before lifting to cancel." = "3本指でスワイプすると、指の動きに合わせてデスクトップやフルスクリーンAppが移動します。指を離す前に戻すとキャンセルできます。";
+"Recommended: animated three-finger space switching, native two-finger space switching off, and two-axis scrolling with momentum." = "3本指の操作スペース切り替えを有効にし、標準の2本指切り替えは無効にします。縦横スクロールと慣性は有効にします。";
+"Native two-finger space switching" = "標準の2本指操作スペース切り替え";

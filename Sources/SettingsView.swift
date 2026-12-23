@@ -24,7 +24,8 @@ struct SettingsView: View {
     @AppStorage(AppSettings.Key.twoFingerTapEnabled) private var twoFingerTapEnabled: Bool = true
     @AppStorage(AppSettings.Key.threeFingerTapEnabled) private var threeFingerTapEnabled: Bool = false
     @ObservedObject private var macroRecorder = MacroRecorder.shared
-    @AppStorage(AppSettings.Key.middleClickEnabled) private var middleClickEnabled: Bool = true
+    @AppStorage(AppSettings.Key.middleClickEnabled) private var middleClickEnabled: Bool = false
+    @AppStorage(AppSettings.Key.threeFingerSpaceSwipe) private var threeFingerSpaceSwipe = true
     @AppStorage(AppSettings.Key.verticalScrollOnly) private var verticalScrollOnly: Bool = false
     @AppStorage(AppSettings.Key.rightZoneMinX) private var rightZoneMinX: Double = 0.6
 
@@ -56,6 +57,10 @@ struct SettingsView: View {
     @ObservedObject private var trackpadMode = TrackpadModeController.shared
     @State private var showDetailSettings = false
     @State private var zoneDetailExpanded = false
+    @State private var presetResult: Bool?
+    @AppStorage(MouseGestureGuide.automaticDisplayKey) private var hideAutomaticGuide = false
+    @State private var showGestureGuide = false
+    @State private var checkedAutomaticGuide = false
 
     @State private var tap3ActionKind: BoundActionKind = AppSettings.shared.threeFingerTapAction.isTrackpadToggle ? .trackpadToggle : .macro
     /// トラックパッドモード切替に切り替えた際、録画済みマクロを失わないためのセッション内キャッシュ(3本指用)。
@@ -153,7 +158,16 @@ struct SettingsView: View {
         )
         // ライブ表示は常時表示化(2026-07-10)にともない、トグルではなくウィンドウの
         // 表示/非表示に連動させる(ページを問わず、開いている間は常にフィード購読)。
-        .onAppear { debugFeed.isActive = true }
+        .onAppear {
+            debugFeed.isActive = true
+            if !checkedAutomaticGuide {
+                checkedAutomaticGuide = true
+                showGestureGuide = !hideAutomaticGuide
+            }
+        }
+        .sheet(isPresented: $showGestureGuide) {
+            MouseGestureGuide(hideAutomaticGuide: $hideAutomaticGuide)
+        }
         .onDisappear { debugFeed.isActive = false }
     }
 
@@ -185,7 +199,7 @@ struct SettingsView: View {
             toggleRow(NSLocalizedString("タップは常に左クリック(右クリックは物理クリックのみ)", comment: "メイン設定トグル"), isOn: $tapAlwaysLeftClick)
                 .notifyOnChange(of: tapAlwaysLeftClick)
             toggleRow(
-                NSLocalizedString(trackpadMode.isActive ? "双指轻点触发右键" : "2本指タップで左クリック",
+                NSLocalizedString(trackpadMode.isActive ? "2本指タップで右クリック" : "2本指タップで左クリック",
                                   comment: "Two-finger tap action"),
                 isOn: $twoFingerTapEnabled
             )
@@ -215,6 +229,12 @@ struct SettingsView: View {
             // 「詳細設定」はページ遷移という主要アクションなので regular、録画/クリア等の
             // 副次アクションと周囲のトグル行は small に揃える(.borderedProminent は使わない)。
             HStack {
+                Button {
+                    showGestureGuide = true
+                } label: {
+                    Label("Gesture Guide", systemImage: "questionmark.circle")
+                }
+                .buttonStyle(.bordered)
                 Spacer()
                 Button(NSLocalizedString("詳細設定", comment: "詳細設定ページへの遷移ボタン")) {
                     showDetailSettings = true
@@ -313,6 +333,17 @@ struct SettingsView: View {
     /// カード内は上部に指の本数/座標、直近イベント、判定内訳の順でScrollView表示。
     private var liveDisplayPanel: some View {
         VStack(alignment: .leading, spacing: DS.Space.m) {
+            VStack(alignment: .leading, spacing: DS.Space.xs) {
+                toggleRow(NSLocalizedString("Switch spaces with three fingers", comment: "Space switching toggle"),
+                          isOn: $threeFingerSpaceSwipe)
+                    .notifyOnChange(of: threeFingerSpaceSwipe)
+                caption(NSLocalizedString("Three fingers replace the macOS two-finger space swipe. Turn it off in Mouse → More Gestures to keep two fingers for scrolling.", comment: "Space switching setup"))
+                Button(NSLocalizedString("システムのマウス設定を開く", comment: "Open system mouse settings"), action: openSystemMouseSettings)
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+            }
+            .frame(width: DS.Layout.liveCardSize.width, alignment: .leading)
+
             Text(NSLocalizedString("タップ座標のライブ表示", comment: "ライブ表示カードの見出し"))
                 .font(DS.Font.sectionHeader)
                 .foregroundColor(DS.Color.labelSecondary)
@@ -323,7 +354,7 @@ struct SettingsView: View {
                     .padding(DS.Space.m)
             }
             .scrollContentBackground(.hidden)
-            .frame(width: DS.Layout.liveCardSize.width, height: DS.Layout.liveCardSize.height)
+            .frame(width: DS.Layout.liveCardSize.width, height: DS.Layout.liveCardSize.height - 105)
             .background(
                 RoundedRectangle(cornerRadius: DS.Radius.card)
                     .fill(DS.Color.cardFill)
@@ -370,8 +401,67 @@ struct SettingsView: View {
         .padding(.bottom, DS.Space.xs)
     }
 
+    private var systemMouseSettings: some View {
+        TimelineView(.periodic(from: .now, by: 2)) { _ in
+            let global = UserDefaults.standard.persistentDomain(forName: UserDefaults.globalDomain) ?? [:]
+            let mouse = UserDefaults.standard.persistentDomain(forName: "com.apple.driver.AppleBluetoothMultitouch.mouse")
+            let unreadable = NSLocalizedString("取得できません", comment: "Unavailable setting")
+            let speed = (global["com.apple.mouse.scaling"] as? NSNumber).map {
+                $0.doubleValue.formatted(.number.precision(.fractionLength(0...2)))
+            } ?? unreadable
+            let linear = (global["com.apple.mouse.linear"] as? NSNumber)?.boolValue ?? false
+            let natural = (global["com.apple.swipescrolldirection"] as? NSNumber)?.boolValue ?? true
+            VStack(spacing: DS.Space.s) {
+                LabeledContent(NSLocalizedString("マウスのバッテリー", comment: "Mouse battery"),
+                               value: BatteryMonitor.mouseBatteryPercent().map { "\($0)%" } ?? unreadable)
+                LabeledContent(NSLocalizedString("システムの軌跡速度", comment: "System tracking speed"), value: speed)
+                LabeledContent(NSLocalizedString("ポインタ加速", comment: "Pointer acceleration"), value: systemToggleValue(!linear))
+                LabeledContent(NSLocalizedString("ナチュラルスクロール", comment: "Natural scrolling"), value: systemToggleValue(natural))
+                LabeledContent(NSLocalizedString("副ボタンのクリック", comment: "Secondary click"),
+                               value: (mouse?["MouseButtonMode"] as? String).map { systemToggleValue($0 != "OneButton") } ?? unreadable)
+                LabeledContent(NSLocalizedString("Native two-finger space switching", comment: "System mouse setting"),
+                               value: (mouse?["MouseTwoFingerHorizSwipeGesture"] as? NSNumber).map { systemToggleValue($0.intValue != 0) } ?? unreadable)
+                LabeledContent(NSLocalizedString("スクロールの慣性", comment: "Scroll inertia"),
+                               value: (mouse?["MouseMomentumScroll"] as? NSNumber).map { systemToggleValue($0.boolValue) } ?? unreadable)
+                LabeledContent(NSLocalizedString("ダブルクリックの間隔", comment: "Double-click interval"),
+                               value: NSEvent.doubleClickInterval.formatted(.number.precision(.fractionLength(2))) + " s")
+            }
+        }
+    }
+
+    private func openSystemMouseSettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.Mouse-Settings.extension") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    private func systemToggleValue(_ enabled: Bool) -> String {
+        enabled ? NSLocalizedString("オン", comment: "On") : NSLocalizedString("オフ", comment: "Off")
+    }
+
     private var detailForm: some View {
         Form {
+            Section(header: sectionHeader(NSLocalizedString("作者のおすすめ設定", comment: "Author-recommended settings"))) {
+                caption(NSLocalizedString("作者が使用する感度、ジェスチャー、macOSのマウス設定を適用します。", comment: "Preset description"))
+                caption(NSLocalizedString("Recommended: animated three-finger space switching, native two-finger space switching off, and two-axis scrolling with momentum.", comment: "Recommended gesture settings"))
+                Button(NSLocalizedString("作者の設定を適用", comment: "Apply author preset")) {
+                    presetResult = AuthorMousePreset.apply()
+                }
+                .buttonStyle(.borderedProminent)
+                if let presetResult {
+                    caption(presetResult
+                        ? NSLocalizedString("作者の設定を保存しました。", comment: "Preset saved")
+                        : NSLocalizedString("アプリ設定を適用しました。一部のシステム設定を反映できませんでした。", comment: "Partial preset application"))
+                }
+            }
+
+            Section(header: sectionHeader(NSLocalizedString("macOSのマウス設定", comment: "System mouse settings"))) {
+                systemMouseSettings
+                Button(NSLocalizedString("システムのマウス設定を開く", comment: "Open system mouse settings"), action: openSystemMouseSettings)
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+            }
+
             Section(header: sectionHeader(NSLocalizedString("タップに反応する範囲", comment: "詳細設定セクション見出し"))) {
                 // 値カラムは「数値+単位」だけに保つ(方向はラベルが持っている)。
                 // ローカライズ不要な純数値フォーマットにして、どの言語でも1行に収める(2026-07-28)
@@ -495,9 +585,9 @@ struct SettingsView: View {
     /// 上部=指の本数(左)+座標(右)、中央=直近イベント、下部=判定内訳。
     private var debugContent: some View {
         VStack(alignment: .leading, spacing: DS.Space.s) {
-            HStack {
-                Text(String(format: NSLocalizedString("指の本数：%d", comment: "ライブ表示: 指の本数"), debugFeed.currentFingerCount))
-                Spacer()
+            VStack(alignment: .leading, spacing: 4) {
+                Text(String(format: NSLocalizedString("Confirmed contacts: %d · Raw rows: %d", comment: "Live mouse input"),
+                            debugFeed.currentFingerCount, debugFeed.rawContactCount))
                 Text(String(format: NSLocalizedString("左から%.0f%% 手前から%.0f%%", comment: "座標(%)"),
                             debugFeed.latestTouchX * 100, debugFeed.latestTouchY * 100))
             }

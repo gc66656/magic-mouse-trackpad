@@ -358,3 +358,20 @@
 
 "双指轻点触发右键" = "Two-finger tap for right click";
 "Magic Mouse Trackpad" = "Magic Mouse Trackpad";
+"2本指タップで右クリック" = "Two-finger tap for right-click";
+"取得できません" = "Unavailable";
+"マウスのバッテリー" = "Mouse battery";
+"システムの軌跡速度" = "System tracking speed";
+"ナチュラルスクロール" = "Natural scrolling";
+"副ボタンのクリック" = "Secondary click";
+"ダブルクリックの間隔" = "Double-click interval";
+"macOSのマウス設定" = "macOS Mouse Settings";
+"システムのマウス設定を開く" = "Open System Mouse Settings";
+"オン" = "On";
+"ポインタ加速" = "Pointer acceleration";
+"スクロールの慣性" = "Scroll inertia";
+"作者のおすすめ設定" = "Author-Recommended Settings";
+"作者が使用する感度、ジェスチャー、macOSのマウス設定を適用します。" = "Apply the author's sensitivity, gestures, and macOS mouse settings.";
+"作者の設定を適用" = "Apply Author Preset";
+"作者の設定を保存しました。" = "Author preset saved.";
+"アプリ設定を適用しました。一部のシステム設定を反映できませんでした。" = "App settings applied. Some macOS settings could not be applied.";

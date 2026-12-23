@@ -17,6 +17,7 @@ struct SettingsSnapshot {
     var threeFingerTapAction: ActionKind
     var middleClickEnabled: Bool
     var verticalScrollOnly: Bool
+    var threeFingerSpaceSwipe: Bool
 
     var rightZoneMinX: Double
     var zoneMinX: Double
@@ -56,6 +57,7 @@ final class AppSettings {
         static let threeFingerTapEnabled = "mmt.tap3.enabled"
         static let threeFingerTapAction = "mmt.tap3.action"
         static let middleClickEnabled = "mmt.middle.enabled"
+        static let threeFingerSpaceSwipe = "mmt.spaces.threeFingerSwipe"
         static let verticalScrollOnly = "mmt.scroll.verticalOnly"
 
         static let rightZoneMinX = "mmt.zone.rightMinX"
@@ -94,8 +96,9 @@ final class AppSettings {
         Key.twoFingerTapEnabled: true,
         Key.threeFingerTapEnabled: false,
         Key.threeFingerTapAction: defaultThreeFingerTapActionJSON,
-        Key.middleClickEnabled: true,
+        Key.middleClickEnabled: false,
         Key.verticalScrollOnly: false,
+        Key.threeFingerSpaceSwipe: true,
 
         Key.rightZoneMinX: 0.6,
         // 反応範囲の初期値: 横は全域、縦は前方(先端側)25%のみ
@@ -256,6 +259,14 @@ final class AppSettings {
         notifyChanged()
     }
 
+    func applyAuthorMousePreset() {
+        for (key, value) in Self.defaultValues where key != Key.threeFingerTapAction {
+            defaults.set(value, forKey: key)
+        }
+        defaults.set(false, forKey: Key.middleClickEnabled)
+        notifyChanged()
+    }
+
     func resetAllToDefaults() {
         removeAndNotify(Array(AppSettings.defaultValues.keys))
     }
@@ -283,6 +294,7 @@ final class AppSettings {
             threeFingerTapAction: threeFingerTapAction,
             middleClickEnabled: middleClickEnabled,
             verticalScrollOnly: verticalScrollOnly,
+            threeFingerSpaceSwipe: defaults.bool(forKey: Key.threeFingerSpaceSwipe),
             rightZoneMinX: rightZoneMinX,
             zoneMinX: zoneMinX,
             zoneMaxX: zoneMaxX,

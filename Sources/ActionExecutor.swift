@@ -1,3 +1,4 @@
+import AppKit
 import CoreGraphics
 import Darwin
 import Foundation
@@ -10,6 +11,26 @@ enum ActionExecutor {
     /// 再生ごとに1つ進む世代番号。再トリガー時にインクリメントし、
     /// 再生ループ側で世代のズレを検知したら即座に中断する(重複再生防止)。
     private static var macroGeneration = 0
+
+    static func performSystemGesture(_ action: SystemTouchGesture.Action) {
+        switch action {
+        case .spaceLeft:
+            DockGesture.switchSpace(toRight: false)
+        case .spaceRight:
+            DockGesture.switchSpace(toRight: true)
+        case .showApps:
+            let applications = URL(fileURLWithPath: "/System/Applications", isDirectory: true)
+            for name in ["Apps.app", "Launchpad.app"] {
+                let app = applications.appendingPathComponent(name)
+                if FileManager.default.fileExists(atPath: app.path) {
+                    NSWorkspace.shared.openApplication(at: app, configuration: .init())
+                    return
+                }
+            }
+        case .showDesktop:
+            DockGesture.report(success: DockGesture.showDesktop())
+        }
+    }
 
     static func perform(_ action: ActionKind) {
         switch action {

@@ -82,6 +82,7 @@ final class TrackpadModeController: ObservableObject {
     private var dragLocation: CGPoint?
     private var nativeCursorDetached = false
     private var pointerRemainder = CGPoint.zero
+    private var pointerMoving = false
     private var lastTap: (time: Double, position: CGPoint)?
     private var mapGesture = MapGesture()
     private var horizontalFallback = ScrollAxisFallback()
@@ -156,6 +157,11 @@ final class TrackpadModeController: ObservableObject {
         }
         UserDefaults.standard.set(!isActive, forKey: modePreferenceKey)
         restorePreferredMode()
+    }
+
+    func applyAuthorModePreference() {
+        UserDefaults.standard.set(true, forKey: modePreferenceKey)
+        naturalScrolling = AuthorMousePreset.naturalScrolling
     }
 
     func restorePreferredMode() {
@@ -276,6 +282,21 @@ final class TrackpadModeController: ObservableObject {
     }
 
     /// MTコールバック経由(TouchGestureManager)から呼ばれる。CGEvent生成・ログ出力禁止。
+    var hasActiveDrag: Bool {
+        os_unfair_lock_lock(&accLock)
+        defer { os_unfair_lock_unlock(&accLock) }
+        return dragging
+    }
+
+    func cancelTouchTrackingForSystemGesture() {
+        os_unfair_lock_lock(&accLock)
+        defer { os_unfair_lock_unlock(&accLock) }
+        interruptSingleFingerGesture()
+        resetThreeFingerTracking()
+        twoFingerTap = nil
+        endTwoFingerMotion()
+    }
+
     func handleContactFrame(touches: UnsafeBufferPointer<MTTouch>, timestamp: Double, settings: SettingsSnapshot) {
         os_unfair_lock_lock(&accLock)
         defer { os_unfair_lock_unlock(&accLock) }
@@ -286,14 +307,17 @@ final class TrackpadModeController: ObservableObject {
         var firstIndex: Int?
         var secondIndex: Int?
         var trackedIndex: Int?
+        var latestPoint: MTPoint?
         for index in touches.indices where touches[index].state == 4 {
             touchingCount += 1
+            latestPoint = touches[index].normalized.position
             if touchingCount == 1 { firstIndex = index }
             if touchingCount == 2 { secondIndex = index }
             if touches[index].identifier == trackedID { trackedIndex = index }
         }
         SharedState.shared.fingerCount = touchingCount
         SharedState.shared.lastFrameAt = timestamp
+        DebugFeed.shared.pushTouchState(fingerCount: touchingCount, rawCount: touches.count, x: latestPoint?.x ?? 0, y: latestPoint?.y ?? 0)
 
         if SharedState.shared.buttonDown {
             // The native press owns cursor motion until release. Discard touch
@@ -460,6 +484,7 @@ final class TrackpadModeController: ObservableObject {
             dragMotionSource = DragMotionSource()
             // 新規タッチ開始。デルタ0で基準位置だけ記録(いきなり跳ばないように)
             trackedID = touch.identifier
+            pointerMoving = false
             lastTouchPos = touch.normalized.position
             touchStartPos = position
             filteredTouchPos = position
@@ -504,8 +529,14 @@ final class TrackpadModeController: ObservableObject {
 
         // Give the second finger a short landing window before moving the pointer.
         guard dragging || timestamp - touchStartTime >= 0.025 else { return }
-        let delta = pointerDelta(to: position, frameTravel: Double(hypot(ndx, ndy)),
-                                 at: timestamp, gain: settings.trackpadModeGain)
+        // Delay ordinary pointer motion until the finger makes a deliberate
+        // stroke. Coordinate changes during a tap should not move its target.
+        if !dragging && !pointerMoving {
+            guard displacement >= 0.014 else { return }
+            pointerMoving = true
+            lastMotionTime = timestamp
+        }
+        let delta = pointerDelta(to: position, at: timestamp, gain: settings.trackpadModeGain)
         if dragging {
             if delta != .zero { dragMotionSource.recordTouchMotion(at: timestamp) }
             pendingDragDelta.x += delta.x
@@ -658,42 +689,14 @@ final class TrackpadModeController: ObservableObject {
         return second == nil
     }
 
-    private func pointerDelta(to position: CGPoint, frameTravel: Double, at timestamp: Double, gain: Double) -> CGPoint {
+    private func pointerDelta(to position: CGPoint, at timestamp: Double, gain: Double) -> CGPoint {
         let elapsed = max(0.004, timestamp - lastMotionTime)
         lastMotionTime = timestamp
-        if dragging {
-            let dx = position.x - filteredTouchPos.x
-            let dy = position.y - filteredTouchPos.y
-            let distance = hypot(dx, dy)
-            let travel = max(0, distance - dragRestingRadius)
-            motionSpeed += (travel / elapsed - motionSpeed) * (1 - exp(-elapsed / 0.026))
-            guard travel > 0 else { return .zero }
-
-            let fraction = travel / distance
-            let filteredDX = dx * fraction
-            let filteredDY = dy * fraction
-            filteredTouchPos.x += filteredDX
-            filteredTouchPos.y += filteredDY
-
-            let speedFraction = min(1, max(0, (motionSpeed - 0.18) / 2.6))
-            let ramp = speedFraction * speedFraction * (3 - 2 * speedFraction)
-            let multiplier = 0.58 + 0.80 * ramp
-            return CGPoint(x: filteredDX * gain * multiplier, y: -filteredDY * gain * multiplier)
-        }
-
-        motionSpeed += (frameTravel / elapsed - motionSpeed) * (1 - exp(-elapsed / 0.022))
-        let speedFraction = min(1, max(0, (motionSpeed - 0.12) / 2.65))
-        let ramp = speedFraction * speedFraction * (3 - 2 * speedFraction)
-
         let dx = position.x - filteredTouchPos.x
         let dy = position.y - filteredTouchPos.y
         let distance = hypot(dx, dy)
-        let progressTowardEdge = dy > 0 ? touchStartPos.y : 1 - touchStartPos.y
-        let nearEdge = min(1, max(0, (progressTowardEdge - 0.35) / 0.45))
-        let verticalShare = distance > 0 ? max(0, abs(dy) - abs(dx) * 0.5) / distance : 0
-        let edgeAssist = nearEdge * verticalShare
-        let radius = 0.0045 - ramp * 0.0027
-        let travel = max(0, distance - radius * (1 - 0.20 * edgeAssist))
+        let travel = max(0, distance - dragRestingRadius)
+        motionSpeed += (travel / elapsed - motionSpeed) * (1 - exp(-elapsed / 0.026))
         guard travel > 0 else { return .zero }
 
         let fraction = travel / distance
@@ -702,9 +705,10 @@ final class TrackpadModeController: ObservableObject {
         filteredTouchPos.x += filteredDX
         filteredTouchPos.y += filteredDY
 
-        let multiplier = 0.52 + 1.78 * ramp
-        let verticalMultiplier = 1 + edgeAssist * 0.24
-        return CGPoint(x: filteredDX * gain * multiplier, y: -filteredDY * gain * multiplier * verticalMultiplier)
+        let speedFraction = min(1, max(0, (motionSpeed - 0.18) / 2.6))
+        let ramp = speedFraction * speedFraction * (3 - 2 * speedFraction)
+        let multiplier = dragging ? 0.58 + 0.80 * ramp : 0.45 + 1.85 * ramp
+        return CGPoint(x: filteredDX * gain * multiplier, y: -filteredDY * gain * multiplier)
     }
 
     private func interruptSingleFingerGesture() {
@@ -737,13 +741,40 @@ final class TrackpadModeController: ObservableObject {
         let duration = endTime - touchStartTime
 
         let minimumFrames = dragCandidate ? max(1, settings.tapMinFrames - 1) : settings.tapMinFrames
+        let distance = hypot(dx, dy)
+        let distanceLimit = min(settings.tapMaxStraightDistance, tapMotionLimit)
+        let pathLimit = min(settings.tapMaxPathLength, 0.10)
         let isTap = !tapDisqualified && duration <= settings.tapMaxDuration
-            && hypot(dx, dy) <= min(settings.tapMaxStraightDistance, tapMotionLimit)
-            && touchPathLength <= min(settings.tapMaxPathLength, 0.10)
+            && distance <= distanceLimit
+            && touchPathLength <= pathLimit
             && touchMaxVelocity <= settings.tapMaxVelocity
             && touchFrameCount >= minimumFrames
 
+        if DebugFeed.shared.isActive {
+            let measurements: [(String, Double, Double)] = [
+                (NSLocalizedString("接触時間", comment: "Tap duration"), duration, settings.tapMaxDuration),
+                (NSLocalizedString("位置ズレ", comment: "Tap displacement"), distance, distanceLimit),
+                (NSLocalizedString("動きの合計", comment: "Tap path"), touchPathLength, pathLimit),
+                (NSLocalizedString("動きの速さ", comment: "Tap speed"), touchMaxVelocity, settings.tapMaxVelocity),
+            ]
+            var results = measurements.map { label, actual, limit in
+                TapConditionResult(label: label, actual: String(format: "%.3f", actual),
+                                   threshold: String(format: "≤%.3f", limit), passed: actual <= limit)
+            }
+            results.append(TapConditionResult(
+                label: NSLocalizedString("接触フレーム数", comment: "Tap frame count"),
+                actual: "\(touchFrameCount)", threshold: "≥\(minimumFrames)", passed: touchFrameCount >= minimumFrames
+            ))
+            DebugFeed.shared.pushAttempt(results)
+            if tapDisqualified {
+                DebugFeed.shared.pushEvent(TapFailureReason.geometryVeto.localizedDescription)
+            }
+        }
+
         guard isTap else { return }
+        DebugFeed.shared.pushEvent(dragCandidate
+            ? NSLocalizedString("Trackpad double-tap", comment: "Trackpad gesture event")
+            : NSLocalizedString("Trackpad tap", comment: "Trackpad gesture event"))
         if dragCandidate {
             pendingDoubleClicks += 1
         } else {
@@ -901,7 +932,10 @@ final class TrackpadModeController: ObservableObject {
         }
 
         if endDrag { releaseDrag() }
-        if rightClick { SynthesizedClick.post(button: .right) }
+        if rightClick {
+            SynthesizedClick.post(button: .right)
+            DebugFeed.shared.pushEvent(NSLocalizedString("Trackpad two-finger tap", comment: "Trackpad gesture event"))
+        }
         if suppressScroll || useNativeWheel {
             horizontalOutput.cancel()
         } else {

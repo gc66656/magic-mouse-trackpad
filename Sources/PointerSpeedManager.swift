@@ -120,11 +120,25 @@ final class PointerSpeedManager {
         return Double(fixed) / 65536.0
     }
 
-    private func write(_ value: Double) {
-        guard let client else { return }
+    func applySystemPointerPreset(speed: Double, linear: Bool) -> Bool {
+        guard let client else { return false }
+        let linearApplied = IOHIDEventSystemClientSetProperty(
+            client, "HIDUseLinearScalingMouseAcceleration" as CFString, NSNumber(value: linear)
+        )
+        let speedApplied = write(speed)
+        if speedApplied {
+            originalValue = speed
+            UserDefaults.standard.set(speed, forKey: Self.originalValueDefaultsKey)
+        }
+        return linearApplied && speedApplied
+    }
+
+    @discardableResult
+    private func write(_ value: Double) -> Bool {
+        guard let client else { return false }
         let fixed = Int32((value * 65536.0).rounded())
         var mutableFixed = fixed
-        guard let number = CFNumberCreate(kCFAllocatorDefault, .sInt32Type, &mutableFixed) else { return }
-        IOHIDEventSystemClientSetProperty(client, Self.accelerationKey, number)
+        guard let number = CFNumberCreate(kCFAllocatorDefault, .sInt32Type, &mutableFixed) else { return false }
+        return IOHIDEventSystemClientSetProperty(client, Self.accelerationKey, number)
     }
 }

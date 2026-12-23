@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased · 开发中
+
+### Added
+
+- Switch between adjacent desktops and full-screen apps with a three-finger horizontal swipe. The Dock follows the measured finger displacement and handles the release animation. Reverse the stroke before lifting to cancel.
+- Pinch with a thumb and two fingers to open Apps. Spread the same three fingers to show the desktop.
+- Add animated onboarding and a permanent Gesture Guide button. The guide demonstrates the desktop moving with the swipe and returning when the swipe is cancelled.
+- Add an author-recommended preset and a macOS mouse settings panel. The preset enables three-finger space switching, saves the native two-finger space swipe as off, and keeps horizontal and vertical scrolling and momentum on. You can check the native gesture in **Mouse → More Gestures**.
+
+### Fixed
+
+- Report Magic Mouse battery levels from supported Apple mouse devices. Keep the live touch panel updating in Trackpad Mode and show raw contact rows separately from confirmed contacts.
+- Default to a normal left-click when physically pressing with two fingers. Two-finger middle-click remains available as an option.
+- Require deliberate motion before a resting single finger moves the pointer in Trackpad Mode. Preserve the existing tap-and-drag thresholds.
+
+### 中文开发日志
+
+- 三指横扫切换桌面和全屏 App，画面随手指移动，松手后由 Dock 完成过渡。往回滑可以取消。
+- 拇指加两指捏合打开 App 列表，张开显示桌面。内置教程动画已加入跟手切换和取消示范，主界面可随时重看。
+- 「作者推荐设置」启用三指切换，将系统双指切换保存为关闭，并保留双指横纵滚动及惯性。系统鼠标面板显示电量、跟踪速度、指针加速等设置。
+- 修正电量识别与触控板模式下的实时触点显示。双指实际按下默认用左键，可在设置中改为中键。
+- 触控板模式下，单指需要明确滑动才会移动指针，并保留原有轻点拖拽参数。
+
 ## v1.22 · 2026-12-21
 
 ### Fixed
