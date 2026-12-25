@@ -2,7 +2,7 @@
 
 <img src="docs/media/app-icon.png" width="96" height="96" alt="Magic Mouse Trackpad app icon">
 
-[简体中文](README.zh-CN.md) · [v1.23 Downloads](https://github.com/gc66656/magic-mouse-trackpad/releases/tag/v1.23)
+[简体中文](README.zh-CN.md) · [v1.24 Downloads](https://github.com/gc66656/magic-mouse-trackpad/releases/tag/v1.24)
 
 Use an Apple Magic Mouse as a small trackpad. Leave the mouse on your desk and use its touch surface to move the pointer, scroll, zoom, rotate, and drag.
 
@@ -18,7 +18,7 @@ Use an Apple Magic Mouse as a small trackpad. Leave the mouse on your desk and u
 
 ![Animated three-finger desktop swipe, reversal, pinch and spread.](docs/media/three-finger-system-gestures.gif)
 
-**Three-finger vertical gestures.** The left panel starts with an upward swipe for Mission Control. The right panel starts with a downward swipe for the active app’s windows. Keep the same three fingers on the mouse and reverse direction to continue. Pinch and spread can also alternate without lifting. Available from the latest source.
+**Three-finger vertical gestures.** The left panel starts with an upward swipe for Mission Control. The right panel starts with a downward swipe for the active app’s windows. Keep the same three fingers on the mouse and reverse direction to continue. Pinch and spread can also alternate without lifting.
 
 ![三指上下滑动示意 / Three-finger vertical swipe animation](docs/media/three-finger-vertical-gestures.gif)
 
@@ -32,7 +32,7 @@ The upstream project already moves the pointer from touch input and passes throu
 
 ## Install
 
-1. Download `Magic-Mouse-Trackpad-1.23-macOS.zip` from [Release v1.23](https://github.com/gc66656/magic-mouse-trackpad/releases/tag/v1.23) and extract it.
+1. Download `Magic-Mouse-Trackpad-1.24-macOS.zip` from [Release v1.24](https://github.com/gc66656/magic-mouse-trackpad/releases/tag/v1.24) and extract it.
 2. Move **Magic Mouse Trackpad.app** to Applications and open it. This community build is ad-hoc signed and is not Apple-notarized. If macOS blocks it, review the download and use **System Settings → Privacy & Security → Open Anyway**, or build it from source.
 3. Enable the app in **System Settings → Privacy & Security → Accessibility**. Trackpad Mode starts automatically after permission is available and can be toggled from the menu bar.
 

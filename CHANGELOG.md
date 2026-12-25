@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased · 开发中
+## v1.24 · 2026-12-25
 
 - Switch the app between Simplified Chinese, Japanese and English from Advanced Settings. Wrap longer labels and make the main settings scrollable.
 - Add the GitHub project link and Star invitation to the About window.

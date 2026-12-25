@@ -2,7 +2,7 @@
 
 <img src="docs/media/app-icon.png" width="96" height="96" alt="妙控鼠标触控板应用图标">
 
-[English](README.md) · [下载 1.23](https://github.com/gc66656/magic-mouse-trackpad/releases/tag/v1.23)
+[English](README.md) · [下载 1.24](https://github.com/gc66656/magic-mouse-trackpad/releases/tag/v1.24)
 
 把苹果妙控鼠标当作一块小触控板。鼠标可以留在桌面原地，用表面触控移动光标、滚动、缩放、旋转和拖拽。
 
@@ -18,7 +18,7 @@
 
 ![三指横扫切换桌面、回滑取消，以及捏合和张开的示意动图。](docs/media/three-finger-system-gestures.gif)
 
-**三指上下滑。** 左侧从上滑打开调度中心开始，右侧从下滑查看当前 App 的窗口开始。三指保持接触即可反向继续，捏合与张开也可以连续做。功能已纳入最新源码。
+**三指上下滑。** 左侧从上滑打开调度中心开始，右侧从下滑查看当前 App 的窗口开始。三指保持接触即可反向继续，捏合与张开也可以连续做。
 
 ![三指上下滑动示意 / Three-finger vertical swipe animation](docs/media/three-finger-vertical-gestures.gif)
 
@@ -32,7 +32,7 @@
 
 ## 安装
 
-1. 从 [1.23 发布页](https://github.com/gc66656/magic-mouse-trackpad/releases/tag/v1.23) 下载 `Magic-Mouse-Trackpad-1.23-macOS.zip` 并解压。
+1. 从 [1.24 发布页](https://github.com/gc66656/magic-mouse-trackpad/releases/tag/v1.24) 下载 `Magic-Mouse-Trackpad-1.24-macOS.zip` 并解压。
 2. 将 **Magic Mouse Trackpad.app** 移到「应用程序」并打开。公开下载使用临时签名，未经过 Apple 公证。如果 macOS 拦截，请确认下载来源后到「系统设置 → 隐私与安全性」选择「仍要打开」，也可以自行从源码构建。
 3. 在「系统设置 → 隐私与安全性 → 辅助功能」授权。授权后默认开启触控板模式，可从菜单栏切换。
 
