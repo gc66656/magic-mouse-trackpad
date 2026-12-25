@@ -8,6 +8,7 @@ import SwiftUI
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
     private var settingsWindow: NSWindow?
+    private var aboutWindow: NSPanel?
 
     private var permissionStatusItem: NSMenuItem?
     private var deviceStatusItem: NSMenuItem?
@@ -28,6 +29,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // 避けるため、ここで先に初期化しておく
         _ = SettingsStore.shared.snapshot
         setupMenuBar()
+        NotificationCenter.default.addObserver(self, selector: #selector(updateLanguage),
+                                               name: AppLanguage.didChange, object: nil)
+        if ProcessInfo.processInfo.environment["MMT_OPEN_ABOUT"] == "1" {
+            DispatchQueue.main.async { [weak self] in self?.showAbout() }
+        }
 
         // タッチ監視はアクセシビリティ権限と無関係に動くため即起動する
         // （権限が無くてもライブ表示・タップ判定のデバッグができるように）
@@ -182,29 +188,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let menu = NSMenu()
 
         // 状態表示（menuWillOpen で毎回更新）
-        let permissionItem = NSMenuItem(title: NSLocalizedString("権限: 確認中…", comment: "メニューバー: 権限ステータス初期表示"), action: nil, keyEquivalent: "")
+        let permissionItem = NSMenuItem(title: appLocalizedString("権限: 確認中…", comment: "メニューバー: 権限ステータス初期表示"), action: nil, keyEquivalent: "")
         permissionItem.isEnabled = false
         menu.addItem(permissionItem)
         permissionStatusItem = permissionItem
 
-        let deviceItem = NSMenuItem(title: NSLocalizedString("デバイス: 確認中…", comment: "メニューバー: デバイスステータス初期表示"), action: nil, keyEquivalent: "")
+        let deviceItem = NSMenuItem(title: appLocalizedString("デバイス: 確認中…", comment: "メニューバー: デバイスステータス初期表示"), action: nil, keyEquivalent: "")
         deviceItem.isEnabled = false
         menu.addItem(deviceItem)
         deviceStatusItem = deviceItem
 
-        let batteryItem = NSMenuItem(title: NSLocalizedString("バッテリー: 確認中…", comment: "メニューバー: バッテリーステータス初期表示"), action: nil, keyEquivalent: "")
+        let batteryItem = NSMenuItem(title: appLocalizedString("バッテリー: 確認中…", comment: "メニューバー: バッテリーステータス初期表示"), action: nil, keyEquivalent: "")
         batteryItem.isEnabled = false
         menu.addItem(batteryItem)
         batteryStatusItem = batteryItem
 
-        let openAXItem = NSMenuItem(title: NSLocalizedString("アクセシビリティ設定を開く…", comment: "メニューバー項目"), action: #selector(openAccessibilitySettings), keyEquivalent: "")
+        let openAXItem = NSMenuItem(title: appLocalizedString("アクセシビリティ設定を開く…", comment: "メニューバー項目"), action: #selector(openAccessibilitySettings), keyEquivalent: "")
         openAXItem.target = self
         menu.addItem(openAXItem)
         openAccessibilityItem = openAXItem
 
         menu.addItem(.separator())
 
-        let enabledItem = NSMenuItem(title: NSLocalizedString("有効", comment: "メニューバー項目: 有効トグル"), action: #selector(toggleEnabled), keyEquivalent: "")
+        let enabledItem = NSMenuItem(title: appLocalizedString("有効", comment: "メニューバー項目: 有効トグル"), action: #selector(toggleEnabled), keyEquivalent: "")
         enabledItem.target = self
         enabledItem.state = AppSettings.shared.enabled ? .on : .off
         menu.addItem(enabledItem)
@@ -213,29 +219,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(.separator())
 
         let trackpadItem = NSMenuItem(
-            title: NSLocalizedString("トラックパッドモード", comment: "Virtual trackpad menu toggle"),
+            title: appLocalizedString("トラックパッドモード", comment: "Virtual trackpad menu toggle"),
             action: #selector(toggleTrackpadMode), keyEquivalent: "")
         trackpadItem.target = self
         trackpadItem.state = TrackpadModeController.shared.isActive ? .on : .off
         menu.addItem(trackpadItem)
 
-        let openSettingsItem = NSMenuItem(title: NSLocalizedString("設定を開く…", comment: "メニューバー項目"), action: #selector(openSettings), keyEquivalent: ",")
+        let openSettingsItem = NSMenuItem(title: appLocalizedString("設定を開く…", comment: "メニューバー項目"), action: #selector(openSettings), keyEquivalent: ",")
         openSettingsItem.target = self
         menu.addItem(openSettingsItem)
 
-        let rediscoverItem = NSMenuItem(title: NSLocalizedString("デバイスを再検出", comment: "メニューバー項目"), action: #selector(rediscoverDevices), keyEquivalent: "")
+        let rediscoverItem = NSMenuItem(title: appLocalizedString("デバイスを再検出", comment: "メニューバー項目"), action: #selector(rediscoverDevices), keyEquivalent: "")
         rediscoverItem.target = self
         menu.addItem(rediscoverItem)
 
         menu.addItem(.separator())
 
-        let aboutItem = NSMenuItem(title: NSLocalizedString("Magic Mouse Trackpad について", comment: "メニューバー項目"), action: #selector(showAbout), keyEquivalent: "")
+        let aboutItem = NSMenuItem(title: appLocalizedString("Magic Mouse Trackpad について", comment: "メニューバー項目"), action: #selector(showAbout), keyEquivalent: "")
         aboutItem.target = self
         menu.addItem(aboutItem)
 
         menu.addItem(.separator())
 
-        let quitItem = NSMenuItem(title: NSLocalizedString("終了", comment: "メニューバー項目"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: appLocalizedString("終了", comment: "メニューバー項目"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         menu.addItem(quitItem)
 
         menu.delegate = self
@@ -261,8 +267,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSWorkspace.shared.open(url)
     }
 
+    @objc private func updateLanguage() {
+        statusItem?.menu = buildMenu()
+        settingsWindow?.title = appLocalizedString("Magic Mouse Trackpad", comment: "Settings window title")
+        aboutWindow?.title = appLocalizedString("Magic Mouse Trackpad について", comment: "About window title")
+    }
+
     @objc private func showAbout() {
-        NSApp.orderFrontStandardAboutPanel(nil)
+        if aboutWindow == nil {
+            let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 350, height: 290),
+                                styleMask: [.titled, .closable], backing: .buffered, defer: false)
+            panel.title = appLocalizedString("Magic Mouse Trackpad について", comment: "About window title")
+            panel.contentViewController = NSHostingController(rootView: AboutView())
+            panel.isReleasedWhenClosed = false
+            panel.center()
+            aboutWindow = panel
+        }
+        aboutWindow?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
 
@@ -271,7 +292,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // Liquid Glass ウィンドウ（フェーズ2）
             let window = GlassWindow.make(
                 rootView: SettingsView(),
-                title: NSLocalizedString("Magic Mouse Trackpad", comment: "Settings window title"),
+                title: appLocalizedString("Magic Mouse Trackpad", comment: "Settings window title"),
                 contentSize: DS.Layout.windowSize
             )
             window.delegate = self
@@ -304,22 +325,22 @@ extension AppDelegate: NSMenuDelegate {
             item.state = TrackpadModeController.shared.isActive ? .on : .off
         }
         permissionStatusItem?.title = trusted
-            ? NSLocalizedString("権限: 許可済み ✓", comment: "メニューバー: 権限ステータス")
-            : NSLocalizedString("権限: 未許可 ✗（クリックが送出できません）", comment: "メニューバー: 権限ステータス")
+            ? appLocalizedString("権限: 許可済み ✓", comment: "メニューバー: 権限ステータス")
+            : appLocalizedString("権限: 未許可 ✗（クリックが送出できません）", comment: "メニューバー: 権限ステータス")
         openAccessibilityItem?.isHidden = trusted
 
         let manager = MultitouchDeviceManager.shared
         if manager.activeDeviceCount > 0 {
-            let fallbackNote = manager.usedFallbackFilter ? NSLocalizedString("・フォールバック中", comment: "メニューバー: デバイスステータス補足") : ""
-            deviceStatusItem?.title = String(format: NSLocalizedString("デバイス: %d台 検出%@", comment: "メニューバー: デバイスステータス"), manager.activeDeviceCount, fallbackNote)
+            let fallbackNote = manager.usedFallbackFilter ? appLocalizedString("・フォールバック中", comment: "メニューバー: デバイスステータス補足") : ""
+            deviceStatusItem?.title = String(format: appLocalizedString("デバイス: %d台 検出%@", comment: "メニューバー: デバイスステータス"), manager.activeDeviceCount, fallbackNote)
         } else {
-            deviceStatusItem?.title = String(format: NSLocalizedString("デバイス: 未検出 ✗（familyId: %@）", comment: "メニューバー: デバイスステータス"), "\(manager.lastDiscoveredFamilyIDs)")
+            deviceStatusItem?.title = String(format: appLocalizedString("デバイス: 未検出 ✗（familyId: %@）", comment: "メニューバー: デバイスステータス"), "\(manager.lastDiscoveredFamilyIDs)")
         }
 
         if let percent = BatteryMonitor.mouseBatteryPercent() {
             batteryStatusItem?.title = percent <= 20
-                ? String(format: NSLocalizedString("バッテリー: %d%% ⚠", comment: "メニューバー: バッテリーステータス"), percent)
-                : String(format: NSLocalizedString("バッテリー: %d%%", comment: "メニューバー: バッテリーステータス"), percent)
+                ? String(format: appLocalizedString("バッテリー: %d%% ⚠", comment: "メニューバー: バッテリーステータス"), percent)
+                : String(format: appLocalizedString("バッテリー: %d%%", comment: "メニューバー: バッテリーステータス"), percent)
             batteryStatusItem?.isHidden = false
         } else {
             // マウス未接続時はデバイス表示と情報が重複するため、行ごと隠す。

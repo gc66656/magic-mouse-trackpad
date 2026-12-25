@@ -8,15 +8,15 @@ struct SystemTouchGesture {
         var localizedDescription: String {
             switch self {
             case .spaceLeft, .spaceRight:
-                return NSLocalizedString("Three-finger swipe between spaces", comment: "System gesture event")
+                return appLocalizedString("Three-finger swipe between spaces", comment: "System gesture event")
             case .missionControl:
-                return NSLocalizedString("Three-finger swipe up: Mission Control", comment: "System gesture event")
+                return appLocalizedString("Three-finger swipe up: Mission Control", comment: "System gesture event")
             case .appWindows:
-                return NSLocalizedString("Three-finger swipe down: App windows", comment: "System gesture event")
+                return appLocalizedString("Three-finger swipe down: App windows", comment: "System gesture event")
             case .showApps:
-                return NSLocalizedString("Three-finger pinch: Show Apps", comment: "System gesture event")
+                return appLocalizedString("Three-finger pinch: Show Apps", comment: "System gesture event")
             case .showDesktop:
-                return NSLocalizedString("Three-finger spread: Show Desktop", comment: "System gesture event")
+                return appLocalizedString("Three-finger spread: Show Desktop", comment: "System gesture event")
             }
         }
     }

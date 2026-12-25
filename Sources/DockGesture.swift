@@ -97,8 +97,8 @@ enum DockGesture {
     static func report(success: Bool) {
         MMTLog.log("Dock gesture submitted: \(success)")
         DebugFeed.shared.pushEvent(success
-            ? NSLocalizedString("Dock gesture sent", comment: "System gesture result")
-            : NSLocalizedString("Could not send Dock gesture", comment: "System gesture result"))
+            ? appLocalizedString("Dock gesture sent", comment: "System gesture result")
+            : appLocalizedString("Could not send Dock gesture", comment: "System gesture result"))
     }
 
     private static func makeSwipe(phase: Int, sign: Double, progress: Double, velocity: Double) -> CGEvent? {

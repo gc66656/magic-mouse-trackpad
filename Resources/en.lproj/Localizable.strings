@@ -54,7 +54,6 @@
 "3本指タップで実行" = "Trigger with 3-finger tap";
 
 /* メニューバー項目 */
-"Magic Mouse Toolkit について" = "About Magic Mouse Toolkit";
 
 /* 数値の上限 */
 "≤%.3f" = "≤%.3f";
@@ -356,9 +355,8 @@
 /* マクロ録画中の件数表示 */
 "録画中… %dイベント" = "Recording… %d events";
 
-"双指轻点触发右键" = "Two-finger tap for right click";
-"Magic Mouse Trackpad" = "Magic Mouse Trackpad";
 "2本指タップで右クリック" = "Two-finger tap for right-click";
+
 "取得できません" = "Unavailable";
 "マウスのバッテリー" = "Mouse battery";
 "システムの軌跡速度" = "System tracking speed";
@@ -368,6 +366,7 @@
 "macOSのマウス設定" = "macOS Mouse Settings";
 "システムのマウス設定を開く" = "Open System Mouse Settings";
 "オン" = "On";
+
 "ポインタ加速" = "Pointer acceleration";
 "スクロールの慣性" = "Scroll inertia";
 "作者のおすすめ設定" = "Author-Recommended Settings";
@@ -376,3 +375,45 @@
 "作者の設定を保存しました。" = "Author preset saved.";
 "アプリ設定を適用しました。一部のシステム設定を反映できませんでした。" = "App settings applied. Some macOS settings could not be applied.";
 "Magic Mouse Trackpad について" = "About Magic Mouse Trackpad";
+"Magic Mouse Trackpad" = "Magic Mouse Trackpad";
+
+"Language" = "Language";
+"App language" = "App language";
+"Follow macOS" = "Follow macOS";
+"Version %@" = "Version %@";
+"View project on GitHub" = "View project on GitHub";
+"If this tool helped you, please consider giving the project a star on GitHub." = "If this tool helped you, please consider giving the project a star on GitHub.";
+"Confirmed contacts: %d · Raw rows: %d" = "Confirmed contacts: %d · Raw rows: %d";
+"Could not send Dock gesture" = "Could not send Dock gesture";
+"Dock gesture sent" = "Dock gesture sent";
+"Done" = "Done";
+"Gesture Guide" = "Gesture Guide";
+"In Trackpad Mode, lightly tap twice. Keep your finger down on the second tap and slide to drag. Lift to release." = "In Trackpad Mode, lightly tap twice. Keep your finger down on the second tap and slide to drag. Lift to release.";
+"In Trackpad Mode, lightly tap with both fingers at the same time, without pressing the mouse." = "In Trackpad Mode, lightly tap with both fingers at the same time, without pressing the mouse.";
+"In Trackpad Mode, slide one finger across the surface to move the pointer while the mouse stays still." = "In Trackpad Mode, slide one finger across the surface to move the pointer while the mouse stays still.";
+"Native two-finger space switching" = "Native two-finger space switching";
+"Never show automatically" = "Never show automatically";
+"One-finger double-tap and drag" = "One-finger double-tap and drag";
+"One-finger slide to move the pointer" = "One-finger slide to move the pointer";
+"Recognized: %@" = "Recognized: %@";
+"Recommended: animated three-finger space switching, native two-finger space switching off, and two-axis scrolling with momentum." = "Recommended: animated three-finger space switching, native two-finger space switching off, and two-axis scrolling with momentum.";
+"Rest two fingers on the surface and press the mouse down. This defaults to left-click unless two-finger middle-click is enabled." = "Rest two fingers on the surface and press the mouse down. This defaults to left-click unless two-finger middle-click is enabled.";
+"Rest your thumb below two fingers. Pinch to view apps, then spread to show the desktop without lifting." = "Rest your thumb below two fingers. Pinch to view apps, then spread to show the desktop without lifting.";
+"Slide three fingers toward the front for Mission Control. Reverse toward your wrist to switch gestures without lifting." = "Slide three fingers toward the front for Mission Control. Reverse toward your wrist to switch gestures without lifting.";
+"Slide three fingers toward your wrist for the current app’s windows. Reverse toward the front without lifting." = "Slide three fingers toward your wrist for the current app’s windows. Reverse toward the front without lifting.";
+"Slide two fingers together to scroll. On a canvas that supports two-axis scrolling, slide in any direction to pan." = "Slide two fingers together to scroll. On a canvas that supports two-axis scrolling, slide in any direction to pan.";
+"Swipe three fingers to move between desktops and full-screen apps. Slide back before lifting to cancel." = "Swipe three fingers to move between desktops and full-screen apps. Slide back before lifting to cancel.";
+"Switch spaces with three fingers" = "Switch spaces with three fingers";
+"Three fingers replace the macOS two-finger space swipe. Turn it off in Mouse → More Gestures to keep two fingers for scrolling." = "Three fingers replace the macOS two-finger space swipe. Turn it off in Mouse → More Gestures to keep two fingers for scrolling.";
+"Three-finger pinch and spread" = "Three-finger pinch and spread";
+"Three-finger pinch: Show Apps" = "Three-finger pinch: Show Apps";
+"Three-finger spread: Show Desktop" = "Three-finger spread: Show Desktop";
+"Three-finger swipe between spaces" = "Three-finger swipe between spaces";
+"Three-finger swipe down: App windows" = "Three-finger swipe down: App windows";
+"Three-finger swipe up: Mission Control" = "Three-finger swipe up: Mission Control";
+"Trackpad double-tap" = "Trackpad double-tap";
+"Trackpad tap" = "Trackpad tap";
+"Trackpad two-finger tap" = "Trackpad two-finger tap";
+"Two-finger press for left-click" = "Two-finger press for left-click";
+"Two-finger scroll and pan" = "Two-finger scroll and pan";
+"Two-finger tap for right-click" = "Two-finger tap for right-click";

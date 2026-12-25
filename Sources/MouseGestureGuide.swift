@@ -8,7 +8,7 @@ struct MouseGestureGuide: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("Gesture Guide")
+            Text(appLocalizedString("Gesture Guide", comment: "Gesture guide title"))
                 .font(.title2.bold())
 
             ScrollView {
@@ -37,10 +37,10 @@ struct MouseGestureGuide: View {
 
             Divider()
 
-            Toggle("Never show automatically", isOn: $hideAutomaticGuide)
+            Toggle(appLocalizedString("Never show automatically", comment: "Tutorial visibility"), isOn: $hideAutomaticGuide)
             HStack {
                 Spacer()
-                Button("Done") { dismiss() }
+                Button(appLocalizedString("Done", comment: "Close tutorial")) { dismiss() }
                     .keyboardShortcut(.defaultAction)
                     .buttonStyle(.borderedProminent)
             }
@@ -49,12 +49,12 @@ struct MouseGestureGuide: View {
         .frame(width: 570)
     }
 
-    private func gesture(_ title: LocalizedStringKey, demo: GestureDemo.Kind, instruction: LocalizedStringKey) -> some View {
+    private func gesture(_ title: String, demo: GestureDemo.Kind, instruction: String) -> some View {
         HStack(spacing: 16) {
             GestureDemo(kind: demo).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.headline)
-                Text(instruction).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(appLocalizedString(title, comment: "Gesture title")).font(.headline)
+                Text(appLocalizedString(instruction, comment: "Gesture instructions")).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }

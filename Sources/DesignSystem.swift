@@ -170,15 +170,18 @@ struct SliderRow: View {
             Text(label)
                 .font(DS.Font.body)
                 .foregroundColor(DS.Color.labelPrimary)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(width: DS.Layout.sliderLabelWidth, alignment: .leading)
             Slider(value: $value, in: range)
+                .accessibilityLabel(label)
                 .controlSize(.small)
             Text(format(value))
                 .font(DS.Font.value)
                 .foregroundColor(DS.Color.labelSecondary)
-                .frame(width: DS.Layout.valueWidth, alignment: .trailing)
+                .monospacedDigit()
+                .fixedSize()
+                .frame(minWidth: DS.Layout.valueWidth, alignment: .trailing)
         }
-        .lineLimit(1)
-        .frame(height: DS.Layout.rowHeight)
+        .frame(minHeight: DS.Layout.rowHeight)
     }
 }

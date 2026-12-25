@@ -752,17 +752,17 @@ final class TrackpadModeController: ObservableObject {
 
         if DebugFeed.shared.isActive {
             let measurements: [(String, Double, Double)] = [
-                (NSLocalizedString("接触時間", comment: "Tap duration"), duration, settings.tapMaxDuration),
-                (NSLocalizedString("位置ズレ", comment: "Tap displacement"), distance, distanceLimit),
-                (NSLocalizedString("動きの合計", comment: "Tap path"), touchPathLength, pathLimit),
-                (NSLocalizedString("動きの速さ", comment: "Tap speed"), touchMaxVelocity, settings.tapMaxVelocity),
+                (appLocalizedString("接触時間", comment: "Tap duration"), duration, settings.tapMaxDuration),
+                (appLocalizedString("位置ズレ", comment: "Tap displacement"), distance, distanceLimit),
+                (appLocalizedString("動きの合計", comment: "Tap path"), touchPathLength, pathLimit),
+                (appLocalizedString("動きの速さ", comment: "Tap speed"), touchMaxVelocity, settings.tapMaxVelocity),
             ]
             var results = measurements.map { label, actual, limit in
                 TapConditionResult(label: label, actual: String(format: "%.3f", actual),
                                    threshold: String(format: "≤%.3f", limit), passed: actual <= limit)
             }
             results.append(TapConditionResult(
-                label: NSLocalizedString("接触フレーム数", comment: "Tap frame count"),
+                label: appLocalizedString("接触フレーム数", comment: "Tap frame count"),
                 actual: "\(touchFrameCount)", threshold: "≥\(minimumFrames)", passed: touchFrameCount >= minimumFrames
             ))
             DebugFeed.shared.pushAttempt(results)
@@ -773,8 +773,8 @@ final class TrackpadModeController: ObservableObject {
 
         guard isTap else { return }
         DebugFeed.shared.pushEvent(dragCandidate
-            ? NSLocalizedString("Trackpad double-tap", comment: "Trackpad gesture event")
-            : NSLocalizedString("Trackpad tap", comment: "Trackpad gesture event"))
+            ? appLocalizedString("Trackpad double-tap", comment: "Trackpad gesture event")
+            : appLocalizedString("Trackpad tap", comment: "Trackpad gesture event"))
         if dragCandidate {
             pendingDoubleClicks += 1
         } else {
@@ -934,7 +934,7 @@ final class TrackpadModeController: ObservableObject {
         if endDrag { releaseDrag() }
         if rightClick {
             SynthesizedClick.post(button: .right)
-            DebugFeed.shared.pushEvent(NSLocalizedString("Trackpad two-finger tap", comment: "Trackpad gesture event"))
+            DebugFeed.shared.pushEvent(appLocalizedString("Trackpad two-finger tap", comment: "Trackpad gesture event"))
         }
         if suppressScroll || useNativeWheel {
             horizontalOutput.cancel()

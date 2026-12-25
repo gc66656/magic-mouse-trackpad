@@ -15,6 +15,7 @@ extension View {
 /// メイン画面: 左=主要操作、右=タップ座標のライブ表示(常設)の2カラム。
 /// 詳細設定: 「詳細設定」ボタンで内部state切り替えにより遷移する別ページ(単カラム、戻るボタンつき)。
 struct SettingsView: View {
+    @AppStorage(AppLanguage.preferenceKey) private var appLanguage: AppLanguage = .system
     // 一般
     @AppStorage(AppSettings.Key.enabled) private var enabled: Bool = true
 
@@ -79,8 +80,8 @@ struct SettingsView: View {
 
         var localizedTitle: String {
             switch self {
-            case .macro: return NSLocalizedString("マクロ", comment: "3本指タップの割り当て種別")
-            case .trackpadToggle: return NSLocalizedString("トラックパッドモード切替", comment: "3本指タップの割り当て種別")
+            case .macro: return appLocalizedString("マクロ", comment: "3本指タップの割り当て種別")
+            case .trackpadToggle: return appLocalizedString("トラックパッドモード切替", comment: "3本指タップの割り当て種別")
             }
         }
     }
@@ -169,6 +170,10 @@ struct SettingsView: View {
             MouseGestureGuide(hideAutomaticGuide: $hideAutomaticGuide)
         }
         .onDisappear { debugFeed.isActive = false }
+        .environment(\.locale, appLanguage.locale)
+        .onChange(of: appLanguage) { _, _ in
+            NotificationCenter.default.post(name: AppLanguage.didChange, object: nil)
+        }
     }
 
     // MARK: - メイン画面(2カラム: 左=フラット行の主要操作 / 右=ライブ表示カード常設)
@@ -180,8 +185,12 @@ struct SettingsView: View {
     // 中央寄せされて左右余白が非対称になる(左≈18/右≈62)。子は2つだけに保つこと(2026-07-27)。
     private var mainPage: some View {
         HStack(alignment: .top, spacing: DS.Layout.columnGap) {
-            leftColumn
-                .frame(width: DS.Layout.mainColumnWidth, alignment: .topLeading)
+            ScrollView {
+                leftColumn
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                    .padding(.bottom, DS.Space.s)
+            }
+            .frame(width: DS.Layout.mainColumnWidth)
             liveDisplayPanel
         }
         .padding(.leading, DS.Layout.contentLeading)
@@ -192,36 +201,28 @@ struct SettingsView: View {
 
     private var leftColumn: some View {
         VStack(alignment: .leading, spacing: DS.Space.s) {
-            toggleRow(NSLocalizedString("有効にする", comment: "メイン設定トグル"), isOn: $enabled)
+            toggleRow(appLocalizedString("有効にする", comment: "メイン設定トグル"), isOn: $enabled)
                 .notifyOnChange(of: enabled)
-            toggleRow(NSLocalizedString("1本指タップで左/右クリック", comment: "メイン設定トグル"), isOn: $oneFingerTapEnabled)
+            toggleRow(appLocalizedString("1本指タップで左/右クリック", comment: "メイン設定トグル"), isOn: $oneFingerTapEnabled)
                 .notifyOnChange(of: oneFingerTapEnabled)
-            toggleRow(NSLocalizedString("タップは常に左クリック(右クリックは物理クリックのみ)", comment: "メイン設定トグル"), isOn: $tapAlwaysLeftClick)
+            toggleRow(appLocalizedString("タップは常に左クリック(右クリックは物理クリックのみ)", comment: "メイン設定トグル"), isOn: $tapAlwaysLeftClick)
                 .notifyOnChange(of: tapAlwaysLeftClick)
             toggleRow(
-                NSLocalizedString(trackpadMode.isActive ? "2本指タップで右クリック" : "2本指タップで左クリック",
+                appLocalizedString(trackpadMode.isActive ? "2本指タップで右クリック" : "2本指タップで左クリック",
                                   comment: "Two-finger tap action"),
                 isOn: $twoFingerTapEnabled
             )
                 .notifyOnChange(of: twoFingerTapEnabled)
-            toggleRow(NSLocalizedString("2本指クリックでミドルクリック", comment: "メイン設定トグル"), isOn: $middleClickEnabled)
+            toggleRow(appLocalizedString("2本指クリックでミドルクリック", comment: "メイン設定トグル"), isOn: $middleClickEnabled)
                 .notifyOnChange(of: middleClickEnabled)
-            toggleRow(NSLocalizedString("縦方向のみにスクロール(横スクロール無効)", comment: "メイン設定トグル"), isOn: $verticalScrollOnly)
+            toggleRow(appLocalizedString("縦方向のみにスクロール(横スクロール無効)", comment: "メイン設定トグル"), isOn: $verticalScrollOnly)
                 .notifyOnChange(of: verticalScrollOnly)
 
             if !tapAlwaysLeftClick {
-                HStack(spacing: DS.Space.s) {
-                    // ラベルはSliderに押されて省略(…)されやすいため全文表示を優先する
-                    rowLabel(NSLocalizedString("右クリックの開始位置", comment: "メイン設定ラベル"))
-                        .fixedSize()
-                        .layoutPriority(1)
-                    Slider(value: $rightZoneMinX, in: 0...1)
-                        .controlSize(.small)
-                    Text(String(format: NSLocalizedString("左から%.0f%%", comment: "座標(%)"), rightZoneMinX * 100))
-                        .font(DS.Font.value)
-                        .foregroundColor(DS.Color.labelSecondary)
+                SliderRow(appLocalizedString("右クリックの開始位置", comment: "Main settings label"),
+                          value: $rightZoneMinX, range: 0...1) { value in
+                    String(format: appLocalizedString("%.0f%%", comment: "Percentage"), value * 100)
                 }
-                .frame(height: DS.Layout.rowHeight)
                 .notifyOnChange(of: rightZoneMinX)
             }
 
@@ -232,11 +233,11 @@ struct SettingsView: View {
                 Button {
                     showGestureGuide = true
                 } label: {
-                    Label("Gesture Guide", systemImage: "questionmark.circle")
+                    Label(appLocalizedString("Gesture Guide", comment: "Gesture guide button"), systemImage: "questionmark.circle")
                 }
                 .buttonStyle(.bordered)
                 Spacer()
-                Button(NSLocalizedString("詳細設定", comment: "詳細設定ページへの遷移ボタン")) {
+                Button(appLocalizedString("詳細設定", comment: "詳細設定ページへの遷移ボタン")) {
                     showDetailSettings = true
                 }
                 .buttonStyle(.bordered)
@@ -245,20 +246,19 @@ struct SettingsView: View {
 
             toggleRow(
                 tap3ActionKind == .trackpadToggle
-                    ? NSLocalizedString("3本指ダブルタップで実行", comment: "メイン設定トグル")
-                    : NSLocalizedString("3本指タップで実行", comment: "メイン設定トグル"),
+                    ? appLocalizedString("3本指ダブルタップで実行", comment: "メイン設定トグル")
+                    : appLocalizedString("3本指タップで実行", comment: "メイン設定トグル"),
                 isOn: $threeFingerTapEnabled)
                 .notifyOnChange(of: threeFingerTapEnabled)
                 .padding(.top, DS.Space.l)
 
-            Picker(NSLocalizedString("割り当て", comment: "3本指タップの割り当て選択"), selection: $tap3ActionKind) {
-                ForEach(BoundActionKind.allCases) { kind in
-                    Text(kind.localizedTitle).tag(kind)
-                }
+            ViewThatFits(in: .horizontal) {
+                threeFingerActionPicker
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .fixedSize(horizontal: true, vertical: false)
+                threeFingerActionPicker.pickerStyle(.menu)
             }
-            .pickerStyle(.segmented)
-            // 周囲のトグル行(すべて .small)と同じリズムに揃える。ここは「詳細設定」より
-            // 下位の設定なので、サイズでもそう見せる
             .controlSize(.small)
             .onChange(of: tap3ActionKind) { _, newValue in
                 switch newValue {
@@ -275,8 +275,8 @@ struct SettingsView: View {
             if tap3ActionKind == .macro {
                 HStack(spacing: DS.Space.s) {
                     Button(isRecordingTap3Macro
-                           ? NSLocalizedString("録画を停止して保存", comment: "マクロ録画ボタン")
-                           : NSLocalizedString("録画を開始", comment: "マクロ録画ボタン")) {
+                           ? appLocalizedString("録画を停止して保存", comment: "マクロ録画ボタン")
+                           : appLocalizedString("録画を開始", comment: "マクロ録画ボタン")) {
                         if isRecordingTap3Macro {
                             macroRecorder.stop()
                         } else {
@@ -289,7 +289,7 @@ struct SettingsView: View {
                     .controlSize(.small)
                     // 別の録画セッションが動作中の場合は開始しない(保存先の混線防止)
                     .disabled(macroRecorder.isRecording && !isRecordingTap3Macro)
-                    Button(NSLocalizedString("クリア", comment: "マクロクリアボタン")) {
+                    Button(appLocalizedString("クリア", comment: "マクロクリアボタン")) {
                         macroRecorder.clear()
                         AppSettings.shared.threeFingerTapAction = .macro([])
                     }
@@ -299,34 +299,42 @@ struct SettingsView: View {
                 }
 
                 Text(isRecordingTap3Macro
-                     ? String(format: NSLocalizedString("録画中… %dイベント", comment: "マクロ録画中の件数表示"), macroRecorder.recordedEvents.count)
-                     : String(format: NSLocalizedString("登録済み：%dイベント", comment: "マクロ登録済み件数表示"), savedMacroEventCount))
+                     ? String(format: appLocalizedString("録画中… %dイベント", comment: "マクロ録画中の件数表示"), macroRecorder.recordedEvents.count)
+                     : String(format: appLocalizedString("登録済み：%dイベント", comment: "マクロ登録済み件数表示"), savedMacroEventCount))
                     .font(DS.Font.caption)
                     .foregroundColor(isRecordingTap3Macro ? DS.Color.debugFail : DS.Color.labelSecondary)
             }
         }
     }
 
-    /// メイン画面のフラット行ラベル。操作行のラベルは詳細設定のSliderRowと同じく
-    /// body(13pt)/labelPrimary に統一する(macOSの慣例。labelSecondaryはキャプションと数値表示に限定)。
-    private func rowLabel(_ text: String) -> Text {
+    private var threeFingerActionPicker: some View {
+        Picker(appLocalizedString("割り当て", comment: "Three-finger tap action"), selection: $tap3ActionKind) {
+            ForEach(BoundActionKind.allCases) { kind in
+                Text(kind.localizedTitle).tag(kind)
+            }
+        }
+    }
+
+    private func rowLabel(_ text: String) -> some View {
         Text(text)
             .font(DS.Font.body)
             .foregroundColor(DS.Color.labelPrimary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// 「ラベル左寄せ + スイッチ右端」のフラット行(行高 DS.Layout.rowHeight)。
     private func toggleRow(_ label: String, isOn: Binding<Bool>) -> some View {
-        HStack {
+        HStack(spacing: DS.Space.s) {
             rowLabel(label)
-            Spacer()
-            Toggle("", isOn: isOn)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityHidden(true)
+            Toggle(label, isOn: isOn)
                 .labelsHidden()
                 .toggleStyle(.switch)
                 .controlSize(.small)
                 .tint(DS.Color.accent)
         }
-        .frame(height: DS.Layout.rowHeight)
+        .frame(minHeight: DS.Layout.rowHeight)
     }
 
     /// 右カラム: 見出し + グレーカード(DS.Layout.liveCardSize固定・プレート内に収める)。
@@ -334,17 +342,17 @@ struct SettingsView: View {
     private var liveDisplayPanel: some View {
         VStack(alignment: .leading, spacing: DS.Space.m) {
             VStack(alignment: .leading, spacing: DS.Space.xs) {
-                toggleRow(NSLocalizedString("Switch spaces with three fingers", comment: "Space switching toggle"),
+                toggleRow(appLocalizedString("Switch spaces with three fingers", comment: "Space switching toggle"),
                           isOn: $threeFingerSpaceSwipe)
                     .notifyOnChange(of: threeFingerSpaceSwipe)
-                caption(NSLocalizedString("Three fingers replace the macOS two-finger space swipe. Turn it off in Mouse → More Gestures to keep two fingers for scrolling.", comment: "Space switching setup"))
-                Button(NSLocalizedString("システムのマウス設定を開く", comment: "Open system mouse settings"), action: openSystemMouseSettings)
+                caption(appLocalizedString("Three fingers replace the macOS two-finger space swipe. Turn it off in Mouse → More Gestures to keep two fingers for scrolling.", comment: "Space switching setup"))
+                Button(appLocalizedString("システムのマウス設定を開く", comment: "Open system mouse settings"), action: openSystemMouseSettings)
                     .buttonStyle(.bordered)
                     .controlSize(.small)
             }
             .frame(width: DS.Layout.liveCardSize.width, alignment: .leading)
 
-            Text(NSLocalizedString("タップ座標のライブ表示", comment: "ライブ表示カードの見出し"))
+            Text(appLocalizedString("タップ座標のライブ表示", comment: "ライブ表示カードの見出し"))
                 .font(DS.Font.sectionHeader)
                 .foregroundColor(DS.Color.labelSecondary)
                 .padding(.leading, DS.Space.m)
@@ -354,7 +362,8 @@ struct SettingsView: View {
                     .padding(DS.Space.m)
             }
             .scrollContentBackground(.hidden)
-            .frame(width: DS.Layout.liveCardSize.width, height: DS.Layout.liveCardSize.height - 105)
+            .frame(width: DS.Layout.liveCardSize.width)
+            .frame(maxHeight: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: DS.Radius.card)
                     .fill(DS.Color.cardFill)
@@ -383,7 +392,7 @@ struct SettingsView: View {
             .buttonStyle(.bordered)
             .controlSize(.small)
 
-            Text(NSLocalizedString("詳細設定", comment: "詳細設定ページの見出し"))
+            Text(appLocalizedString("詳細設定", comment: "詳細設定ページの見出し"))
                 .font(DS.Font.pageTitle)
                 .foregroundColor(DS.Color.labelPrimary)
 
@@ -405,25 +414,25 @@ struct SettingsView: View {
         TimelineView(.periodic(from: .now, by: 2)) { _ in
             let global = UserDefaults.standard.persistentDomain(forName: UserDefaults.globalDomain) ?? [:]
             let mouse = UserDefaults.standard.persistentDomain(forName: "com.apple.driver.AppleBluetoothMultitouch.mouse")
-            let unreadable = NSLocalizedString("取得できません", comment: "Unavailable setting")
+            let unreadable = appLocalizedString("取得できません", comment: "Unavailable setting")
             let speed = (global["com.apple.mouse.scaling"] as? NSNumber).map {
                 $0.doubleValue.formatted(.number.precision(.fractionLength(0...2)))
             } ?? unreadable
             let linear = (global["com.apple.mouse.linear"] as? NSNumber)?.boolValue ?? false
             let natural = (global["com.apple.swipescrolldirection"] as? NSNumber)?.boolValue ?? true
             VStack(spacing: DS.Space.s) {
-                LabeledContent(NSLocalizedString("マウスのバッテリー", comment: "Mouse battery"),
+                LabeledContent(appLocalizedString("マウスのバッテリー", comment: "Mouse battery"),
                                value: BatteryMonitor.mouseBatteryPercent().map { "\($0)%" } ?? unreadable)
-                LabeledContent(NSLocalizedString("システムの軌跡速度", comment: "System tracking speed"), value: speed)
-                LabeledContent(NSLocalizedString("ポインタ加速", comment: "Pointer acceleration"), value: systemToggleValue(!linear))
-                LabeledContent(NSLocalizedString("ナチュラルスクロール", comment: "Natural scrolling"), value: systemToggleValue(natural))
-                LabeledContent(NSLocalizedString("副ボタンのクリック", comment: "Secondary click"),
+                LabeledContent(appLocalizedString("システムの軌跡速度", comment: "System tracking speed"), value: speed)
+                LabeledContent(appLocalizedString("ポインタ加速", comment: "Pointer acceleration"), value: systemToggleValue(!linear))
+                LabeledContent(appLocalizedString("ナチュラルスクロール", comment: "Natural scrolling"), value: systemToggleValue(natural))
+                LabeledContent(appLocalizedString("副ボタンのクリック", comment: "Secondary click"),
                                value: (mouse?["MouseButtonMode"] as? String).map { systemToggleValue($0 != "OneButton") } ?? unreadable)
-                LabeledContent(NSLocalizedString("Native two-finger space switching", comment: "System mouse setting"),
+                LabeledContent(appLocalizedString("Native two-finger space switching", comment: "System mouse setting"),
                                value: (mouse?["MouseTwoFingerHorizSwipeGesture"] as? NSNumber).map { systemToggleValue($0.intValue != 0) } ?? unreadable)
-                LabeledContent(NSLocalizedString("スクロールの慣性", comment: "Scroll inertia"),
+                LabeledContent(appLocalizedString("スクロールの慣性", comment: "Scroll inertia"),
                                value: (mouse?["MouseMomentumScroll"] as? NSNumber).map { systemToggleValue($0.boolValue) } ?? unreadable)
-                LabeledContent(NSLocalizedString("ダブルクリックの間隔", comment: "Double-click interval"),
+                LabeledContent(appLocalizedString("ダブルクリックの間隔", comment: "Double-click interval"),
                                value: NSEvent.doubleClickInterval.formatted(.number.precision(.fractionLength(2))) + " s")
             }
         }
@@ -436,56 +445,65 @@ struct SettingsView: View {
     }
 
     private func systemToggleValue(_ enabled: Bool) -> String {
-        enabled ? NSLocalizedString("オン", comment: "On") : NSLocalizedString("オフ", comment: "Off")
+        enabled ? appLocalizedString("オン", comment: "On") : appLocalizedString("オフ", comment: "Off")
     }
 
     private var detailForm: some View {
         Form {
-            Section(header: sectionHeader(NSLocalizedString("作者のおすすめ設定", comment: "Author-recommended settings"))) {
-                caption(NSLocalizedString("作者が使用する感度、ジェスチャー、macOSのマウス設定を適用します。", comment: "Preset description"))
-                caption(NSLocalizedString("Recommended: animated three-finger space switching, native two-finger space switching off, and two-axis scrolling with momentum.", comment: "Recommended gesture settings"))
-                Button(NSLocalizedString("作者の設定を適用", comment: "Apply author preset")) {
+            Section(header: sectionHeader(appLocalizedString("Language", comment: "Language section"))) {
+                Picker(appLocalizedString("App language", comment: "App language picker"), selection: $appLanguage) {
+                    ForEach(AppLanguage.allCases, id: \.self) { language in
+                        Text(language.title).tag(language)
+                    }
+                }
+                .id(appLanguage)
+            }
+
+            Section(header: sectionHeader(appLocalizedString("作者のおすすめ設定", comment: "Author-recommended settings"))) {
+                caption(appLocalizedString("作者が使用する感度、ジェスチャー、macOSのマウス設定を適用します。", comment: "Preset description"))
+                caption(appLocalizedString("Recommended: animated three-finger space switching, native two-finger space switching off, and two-axis scrolling with momentum.", comment: "Recommended gesture settings"))
+                Button(appLocalizedString("作者の設定を適用", comment: "Apply author preset")) {
                     presetResult = AuthorMousePreset.apply()
                 }
                 .buttonStyle(.borderedProminent)
                 if let presetResult {
                     caption(presetResult
-                        ? NSLocalizedString("作者の設定を保存しました。", comment: "Preset saved")
-                        : NSLocalizedString("アプリ設定を適用しました。一部のシステム設定を反映できませんでした。", comment: "Partial preset application"))
+                        ? appLocalizedString("作者の設定を保存しました。", comment: "Preset saved")
+                        : appLocalizedString("アプリ設定を適用しました。一部のシステム設定を反映できませんでした。", comment: "Partial preset application"))
                 }
             }
 
-            Section(header: sectionHeader(NSLocalizedString("macOSのマウス設定", comment: "System mouse settings"))) {
+            Section(header: sectionHeader(appLocalizedString("macOSのマウス設定", comment: "System mouse settings"))) {
                 systemMouseSettings
-                Button(NSLocalizedString("システムのマウス設定を開く", comment: "Open system mouse settings"), action: openSystemMouseSettings)
+                Button(appLocalizedString("システムのマウス設定を開く", comment: "Open system mouse settings"), action: openSystemMouseSettings)
                 .buttonStyle(.bordered)
                 .controlSize(.small)
             }
 
-            Section(header: sectionHeader(NSLocalizedString("タップに反応する範囲", comment: "詳細設定セクション見出し"))) {
+            Section(header: sectionHeader(appLocalizedString("タップに反応する範囲", comment: "詳細設定セクション見出し"))) {
                 // 値カラムは「数値+単位」だけに保つ(方向はラベルが持っている)。
                 // ローカライズ不要な純数値フォーマットにして、どの言語でも1行に収める(2026-07-28)
-                SliderRow(NSLocalizedString("先端側の反応範囲", comment: "詳細設定スライダーラベル"), value: frontDepthBinding, range: 0.05...1.0) {
+                SliderRow(appLocalizedString("先端側の反応範囲", comment: "詳細設定スライダーラベル"), value: frontDepthBinding, range: 0.05...1.0) {
                     String(format: "%.0f%%", $0 * 100)
                 }
                 .notifyOnChange(of: zoneMinY)
-                caption(NSLocalizedString("マウス表面の先端(指先側)からこの割合までをタップに反応させます。初期値は25%です", comment: "詳細設定キャプション"))
+                caption(appLocalizedString("マウス表面の先端(指先側)からこの割合までをタップに反応させます。初期値は25%です", comment: "詳細設定キャプション"))
 
-                Toggle(NSLocalizedString("詳細設定を表示", comment: "反応範囲の詳細表示トグル"), isOn: $zoneDetailExpanded)
+                Toggle(appLocalizedString("詳細設定を表示", comment: "反応範囲の詳細表示トグル"), isOn: $zoneDetailExpanded)
                     .toggleStyle(.switch)
                     .controlSize(.small)
                     .tint(DS.Color.accent)
                 if zoneDetailExpanded {
-                    SliderRow(NSLocalizedString("左右: 左端", comment: "詳細設定スライダーラベル"), value: $zoneMinX, range: 0...1) { String(format: "%.0f%%", $0 * 100) }
+                    SliderRow(appLocalizedString("左右: 左端", comment: "詳細設定スライダーラベル"), value: $zoneMinX, range: 0...1) { String(format: "%.0f%%", $0 * 100) }
                         .notifyOnChange(of: zoneMinX)
-                    SliderRow(NSLocalizedString("左右: 右端", comment: "詳細設定スライダーラベル"), value: $zoneMaxX, range: 0...1) { String(format: "%.0f%%", $0 * 100) }
+                    SliderRow(appLocalizedString("左右: 右端", comment: "詳細設定スライダーラベル"), value: $zoneMaxX, range: 0...1) { String(format: "%.0f%%", $0 * 100) }
                         .notifyOnChange(of: zoneMaxX)
-                    SliderRow(NSLocalizedString("前後: 手前端", comment: "詳細設定スライダーラベル"), value: $zoneMinY, range: 0...1) { String(format: "%.0f%%", $0 * 100) }
+                    SliderRow(appLocalizedString("前後: 手前端", comment: "詳細設定スライダーラベル"), value: $zoneMinY, range: 0...1) { String(format: "%.0f%%", $0 * 100) }
                         .notifyOnChange(of: zoneMinY)
-                    SliderRow(NSLocalizedString("前後: 先端", comment: "詳細設定スライダーラベル"), value: $zoneMaxY, range: 0...1) { String(format: "%.0f%%", $0 * 100) }
+                    SliderRow(appLocalizedString("前後: 先端", comment: "詳細設定スライダーラベル"), value: $zoneMaxY, range: 0...1) { String(format: "%.0f%%", $0 * 100) }
                         .notifyOnChange(of: zoneMaxY)
-                    caption(NSLocalizedString("0%=左端・手前(手首側)、100%=右端・先端(指先側)。「前後: 手前端」は上の「先端側の反応範囲」と連動します", comment: "詳細設定キャプション"))
-                    Button(NSLocalizedString("反応範囲を初期設定に戻す", comment: "リセットボタン")) {
+                    caption(appLocalizedString("0%=左端・手前(手首側)、100%=右端・先端(指先側)。「前後: 手前端」は上の「先端側の反応範囲」と連動します", comment: "詳細設定キャプション"))
+                    Button(appLocalizedString("反応範囲を初期設定に戻す", comment: "リセットボタン")) {
                         AppSettings.shared.resetZoneToDefaults()
                     }
                     .buttonStyle(.bordered)
@@ -493,55 +511,55 @@ struct SettingsView: View {
                 }
             }
 
-            Section(header: sectionHeader(NSLocalizedString("タップ判定のきびしさ", comment: "詳細設定セクション見出し"))) {
-                SliderRow(NSLocalizedString("タップの最長時間", comment: "詳細設定スライダーラベル"), value: $tapMaxDuration, range: 0.05...0.5) { String(format: NSLocalizedString("%.2f秒", comment: "秒数"), $0) }
+            Section(header: sectionHeader(appLocalizedString("タップ判定のきびしさ", comment: "詳細設定セクション見出し"))) {
+                SliderRow(appLocalizedString("タップの最長時間", comment: "詳細設定スライダーラベル"), value: $tapMaxDuration, range: 0.05...0.5) { String(format: appLocalizedString("%.2f秒", comment: "秒数"), $0) }
                     .notifyOnChange(of: tapMaxDuration)
-                SliderRow(NSLocalizedString("位置ズレの許容量", comment: "詳細設定スライダーラベル"), value: $tapMaxStraightDistance, range: 0.01...0.3) { String(format: "%.2f", $0) }
+                SliderRow(appLocalizedString("位置ズレの許容量", comment: "詳細設定スライダーラベル"), value: $tapMaxStraightDistance, range: 0.01...0.3) { String(format: "%.2f", $0) }
                     .notifyOnChange(of: tapMaxStraightDistance)
-                SliderRow(NSLocalizedString("動きの合計の許容量", comment: "詳細設定スライダーラベル"), value: $tapMaxPathLength, range: 0.01...0.3) { String(format: "%.2f", $0) }
+                SliderRow(appLocalizedString("動きの合計の許容量", comment: "詳細設定スライダーラベル"), value: $tapMaxPathLength, range: 0.01...0.3) { String(format: "%.2f", $0) }
                     .notifyOnChange(of: tapMaxPathLength)
-                SliderRow(NSLocalizedString("動きの速さの許容量", comment: "詳細設定スライダーラベル"), value: $tapMaxVelocity, range: 0.2...8.0) { String(format: "%.1f", $0) }
+                SliderRow(appLocalizedString("動きの速さの許容量", comment: "詳細設定スライダーラベル"), value: $tapMaxVelocity, range: 0.2...8.0) { String(format: "%.1f", $0) }
                     .notifyOnChange(of: tapMaxVelocity)
-                SliderRow(NSLocalizedString("最短の接触フレーム数", comment: "詳細設定スライダーラベル"), value: tapMinFramesBinding, range: 1...10) { String(format: "%.0f", $0) }
+                SliderRow(appLocalizedString("最短の接触フレーム数", comment: "詳細設定スライダーラベル"), value: tapMinFramesBinding, range: 1...10) { String(format: "%.0f", $0) }
                     .notifyOnChange(of: tapMinFrames)
-                caption(NSLocalizedString("それぞれ右に動かすほど反応しやすくなります(最短接触フレーム数のみ左に動かすほど反応しやすい)。反応しやすいほどスクロールとの誤反応は増えます", comment: "詳細設定キャプション"))
-                Button(NSLocalizedString("タップ判定を初期設定に戻す", comment: "リセットボタン")) {
+                caption(appLocalizedString("それぞれ右に動かすほど反応しやすくなります(最短接触フレーム数のみ左に動かすほど反応しやすい)。反応しやすいほどスクロールとの誤反応は増えます", comment: "詳細設定キャプション"))
+                Button(appLocalizedString("タップ判定を初期設定に戻す", comment: "リセットボタン")) {
                     AppSettings.shared.resetSensitivityToDefaults()
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
             }
 
-            Section(header: sectionHeader(NSLocalizedString("誤反応の防止", comment: "詳細設定セクション見出し"))) {
-                SliderRow(NSLocalizedString("スクロール後の待ち時間", comment: "詳細設定スライダーラベル"), value: $scrollVetoWindow, range: 0...1.0) { String(format: NSLocalizedString("%.2f秒", comment: "秒数"), $0) }
+            Section(header: sectionHeader(appLocalizedString("誤反応の防止", comment: "詳細設定セクション見出し"))) {
+                SliderRow(appLocalizedString("スクロール後の待ち時間", comment: "詳細設定スライダーラベル"), value: $scrollVetoWindow, range: 0...1.0) { String(format: appLocalizedString("%.2f秒", comment: "秒数"), $0) }
                     .notifyOnChange(of: scrollVetoWindow)
-                SliderRow(NSLocalizedString("クリック後の待ち時間", comment: "詳細設定スライダーラベル"), value: $buttonVetoWindow, range: 0...0.5) { String(format: NSLocalizedString("%.2f秒", comment: "秒数"), $0) }
+                SliderRow(appLocalizedString("クリック後の待ち時間", comment: "詳細設定スライダーラベル"), value: $buttonVetoWindow, range: 0...0.5) { String(format: appLocalizedString("%.2f秒", comment: "秒数"), $0) }
                     .notifyOnChange(of: buttonVetoWindow)
-                SliderRow(NSLocalizedString("2本指の同時判定時間", comment: "詳細設定スライダーラベル"), value: $twoFingerSyncWindow, range: 0.02...0.2) { String(format: NSLocalizedString("%.2f秒", comment: "秒数"), $0) }
+                SliderRow(appLocalizedString("2本指の同時判定時間", comment: "詳細設定スライダーラベル"), value: $twoFingerSyncWindow, range: 0.02...0.2) { String(format: appLocalizedString("%.2f秒", comment: "秒数"), $0) }
                     .notifyOnChange(of: twoFingerSyncWindow)
-                caption(NSLocalizedString("スクロールや物理クリックの直後は、この時間だけタップを無視して誤クリックを防ぎます。2本指の同時判定時間は、2本の指のタッチ開始がこの時間内に収まったとき2本指タップとみなす設定です", comment: "詳細設定キャプション"))
-                Button(NSLocalizedString("誤反応の防止を初期設定に戻す", comment: "リセットボタン")) {
+                caption(appLocalizedString("スクロールや物理クリックの直後は、この時間だけタップを無視して誤クリックを防ぎます。2本指の同時判定時間は、2本の指のタッチ開始がこの時間内に収まったとき2本指タップとみなす設定です", comment: "詳細設定キャプション"))
+                Button(appLocalizedString("誤反応の防止を初期設定に戻す", comment: "リセットボタン")) {
                     AppSettings.shared.resetVetoToDefaults()
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
             }
 
-            Section(header: sectionHeader(NSLocalizedString("カーソル速度ブースト", comment: "詳細設定セクション見出し"))) {
-                SliderRow(NSLocalizedString("軌跡の速さ", comment: "詳細設定スライダーラベル"), value: $pointerSpeedBoost, range: 0...9.0) {
-                    $0 <= 0 ? NSLocalizedString("オフ", comment: "カーソル速度ブーストのオフ表示") : String(format: "x%.1f", $0)
+            Section(header: sectionHeader(appLocalizedString("カーソル速度ブースト", comment: "詳細設定セクション見出し"))) {
+                SliderRow(appLocalizedString("軌跡の速さ", comment: "詳細設定スライダーラベル"), value: $pointerSpeedBoost, range: 0...9.0) {
+                    $0 <= 0 ? appLocalizedString("オフ", comment: "カーソル速度ブーストのオフ表示") : String(format: "x%.1f", $0)
                 }
                 .notifyOnChange(of: pointerSpeedBoost)
-                caption(NSLocalizedString("システム設定の上限(3.0)を超えてカーソルの軌跡速度を上げます。オフにする、またはアプリを終了すると元の速度に戻ります。システム設定の「マウス」を開くと一時的に上書きされることがあります", comment: "詳細設定キャプション"))
+                caption(appLocalizedString("システム設定の上限(3.0)を超えてカーソルの軌跡速度を上げます。オフにする、またはアプリを終了すると元の速度に戻ります。システム設定の「マウス」を開くと一時的に上書きされることがあります", comment: "詳細設定キャプション"))
             }
 
-            Section(header: sectionHeader(NSLocalizedString("トラックパッドモード", comment: "詳細設定セクション見出し"))) {
-                SliderRow(NSLocalizedString("移動ゲイン", comment: "詳細設定スライダーラベル"), value: $trackpadModeGain, range: 200...3000) { String(format: "%.0f", $0) }
+            Section(header: sectionHeader(appLocalizedString("トラックパッドモード", comment: "詳細設定セクション見出し"))) {
+                SliderRow(appLocalizedString("移動ゲイン", comment: "詳細設定スライダーラベル"), value: $trackpadModeGain, range: 200...3000) { String(format: "%.0f", $0) }
                     .notifyOnChange(of: trackpadModeGain)
-                caption(NSLocalizedString("マウス表面のなぞりをカーソル移動に変換する際の倍率です。3本指ダブルタップ、または下のボタンでモードのON/OFFを切り替えます", comment: "詳細設定キャプション"))
+                caption(appLocalizedString("マウス表面のなぞりをカーソル移動に変換する際の倍率です。3本指ダブルタップ、または下のボタンでモードのON/OFFを切り替えます", comment: "詳細設定キャプション"))
                 Button(trackpadMode.isActive
-                       ? NSLocalizedString("今すぐOFFにする", comment: "トラックパッドモード切替ボタン")
-                       : NSLocalizedString("今すぐONにする", comment: "トラックパッドモード切替ボタン")) {
+                       ? appLocalizedString("今すぐOFFにする", comment: "トラックパッドモード切替ボタン")
+                       : appLocalizedString("今すぐONにする", comment: "トラックパッドモード切替ボタン")) {
                     TrackpadModeController.shared.toggle()
                 }
                 .buttonStyle(.bordered)
@@ -549,7 +567,7 @@ struct SettingsView: View {
             }
 
             Section {
-                Button(NSLocalizedString("すべての設定を既定値に戻す", comment: "全設定リセットボタン")) {
+                Button(appLocalizedString("すべての設定を既定値に戻す", comment: "全設定リセットボタン")) {
                     AppSettings.shared.resetAllToDefaults()
                     // @AppStorageは自動追従するが、tap3ActionKindは@Stateのため
                     // UserDefaultsの直接変更(removeObject)を検知できず取り残される
@@ -579,6 +597,7 @@ struct SettingsView: View {
         Text(text)
             .font(DS.Font.caption)
             .foregroundColor(DS.Color.labelSecondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// ライブ表示カードの中身(11pt/secondary基調・値はmonospaced)。
@@ -586,9 +605,9 @@ struct SettingsView: View {
     private var debugContent: some View {
         VStack(alignment: .leading, spacing: DS.Space.s) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(String(format: NSLocalizedString("Confirmed contacts: %d · Raw rows: %d", comment: "Live mouse input"),
+                Text(String(format: appLocalizedString("Confirmed contacts: %d · Raw rows: %d", comment: "Live mouse input"),
                             debugFeed.currentFingerCount, debugFeed.rawContactCount))
-                Text(String(format: NSLocalizedString("左から%.0f%% 手前から%.0f%%", comment: "座標(%)"),
+                Text(String(format: appLocalizedString("左から%.0f%% 手前から%.0f%%", comment: "座標(%)"),
                             debugFeed.latestTouchX * 100, debugFeed.latestTouchY * 100))
             }
             .font(DS.Font.caption)
@@ -596,7 +615,7 @@ struct SettingsView: View {
 
             Divider()
 
-            Text(NSLocalizedString("直近のイベント", comment: "ライブ表示見出し"))
+            Text(appLocalizedString("直近のイベント", comment: "ライブ表示見出し"))
                 .font(DS.Font.caption)
                 .foregroundColor(DS.Color.labelSecondary)
             ForEach(debugFeed.recentEvents) { event in
@@ -607,11 +626,11 @@ struct SettingsView: View {
 
             Divider()
 
-            Text(NSLocalizedString("直近のタップ試行の判定内訳", comment: "ライブ表示見出し"))
+            Text(appLocalizedString("直近のタップ試行の判定内訳", comment: "ライブ表示見出し"))
                 .font(DS.Font.caption)
                 .foregroundColor(DS.Color.labelSecondary)
             if debugFeed.lastAttempt.isEmpty {
-                Text(NSLocalizedString("(まだ試行なし)", comment: "ライブ表示: 判定内訳が空のときの表示"))
+                Text(appLocalizedString("(まだ試行なし)", comment: "ライブ表示: 判定内訳が空のときの表示"))
                     .font(DS.Font.caption)
                     .foregroundColor(DS.Color.labelSecondary)
             } else {

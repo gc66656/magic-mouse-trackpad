@@ -318,7 +318,7 @@ final class TouchGestureManager {
             }
             MMTLog.log("System touch gesture: \(action), gestureFingers=\(systemGesture.recognizedFingerCount), contacts=\(contacts.count), confirmed=\(confirmedCount)")
             DebugFeed.shared.pushEvent(String(
-                format: NSLocalizedString("Recognized: %@", comment: "System gesture recognized"),
+                format: appLocalizedString("Recognized: %@", comment: "System gesture recognized"),
                 action.localizedDescription
             ))
             switch action {
@@ -456,7 +456,7 @@ final class TouchGestureManager {
                 DebugFeed.shared.pushEvent(TapFailureReason.outOfZone.localizedDescription)
                 return
             }
-            fireClick(button: .left, reason: NSLocalizedString("2本指タップ", comment: "タップ成立イベント種別"))
+            fireClick(button: .left, reason: appLocalizedString("2本指タップ", comment: "タップ成立イベント種別"))
         default:
             guard settings.threeFingerTapEnabled else {
                 MMTLog.log("[診断] 3本指: threeFingerTapEnabled=false のため不発")
@@ -473,7 +473,7 @@ final class TouchGestureManager {
             }
             MMTLog.log("[診断] 3本指: アクション実行 \(settings.threeFingerTapAction)")
             ActionExecutor.perform(settings.threeFingerTapAction)
-            DebugFeed.shared.pushEvent(String(format: NSLocalizedString("タップ成立(%@)", comment: "タップ成立通知"), NSLocalizedString("3本指", comment: "タップ成立イベント種別")))
+            DebugFeed.shared.pushEvent(String(format: appLocalizedString("タップ成立(%@)", comment: "タップ成立通知"), appLocalizedString("3本指", comment: "タップ成立イベント種別")))
         }
     }
 
@@ -498,20 +498,20 @@ final class TouchGestureManager {
         }
         // 常時左クリック設定では右ゾーンを評価しない。右クリックは物理クリックに任せる
         if !settings.tapAlwaysLeftClick, Double(track.lastPos.x) > settings.rightZoneMinX {
-            fireClick(button: .right, reason: NSLocalizedString("1本指タップ(右)", comment: "タップ成立イベント種別"))
+            fireClick(button: .right, reason: appLocalizedString("1本指タップ(右)", comment: "タップ成立イベント種別"))
         } else {
-            fireClick(button: .left, reason: NSLocalizedString("1本指タップ(左)", comment: "タップ成立イベント種別"))
+            fireClick(button: .left, reason: appLocalizedString("1本指タップ(左)", comment: "タップ成立イベント種別"))
         }
     }
 
     private func fireClick(button: SynthesizedClick.Button, reason: String) {
         guard SharedState.shared.accessibilityGranted else {
-            DebugFeed.shared.pushEvent(String(format: NSLocalizedString("%@を検出 — アクセシビリティ権限が未許可のためクリックできません", comment: "権限未許可時の通知"), reason))
+            DebugFeed.shared.pushEvent(String(format: appLocalizedString("%@を検出 — アクセシビリティ権限が未許可のためクリックできません", comment: "権限未許可時の通知"), reason))
             MMTLog.log("タップ成立(\(reason))したが権限未許可のためクリック送出せず")
             return
         }
         MMTLog.log("タップ成立(\(reason)) → クリック送出")
         SynthesizedClick.post(button: button)
-        DebugFeed.shared.pushEvent(String(format: NSLocalizedString("タップ成立(%@)", comment: "タップ成立通知"), reason))
+        DebugFeed.shared.pushEvent(String(format: appLocalizedString("タップ成立(%@)", comment: "タップ成立通知"), reason))
     }
 }

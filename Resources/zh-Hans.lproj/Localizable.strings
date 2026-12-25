@@ -17,7 +17,6 @@
 "3本指" = "三指";
 "3本指ダブルタップで実行" = "三指轻点两下触发";
 "3本指タップで実行" = "三指轻点触发";
-"Magic Mouse Toolkit について" = "关于妙控鼠标工具";
 "≤%.3f" = "≤%.3f";
 "≤%.3f秒" = "≤%.3f 秒";
 "≥%d" = "≥%d";
@@ -118,10 +117,8 @@
 "録画を開始" = "开始录制";
 "録画中… %dイベント" = "正在录制… %d 个事件";
 
-"双指轻点触发右键" = "双指轻点触发右键";
-"Magic Mouse Trackpad" = "妙控鼠标触控板";
 "2本指タップで右クリック" = "双指轻点触发右键";
-"Magic Mouse Toolkit" = "妙控鼠标工具";
+
 "取得できません" = "无法读取";
 "マウスのバッテリー" = "鼠标电量";
 "システムの軌跡速度" = "系统跟踪速度";
@@ -131,6 +128,7 @@
 "macOSのマウス設定" = "macOS 鼠标设置";
 "システムのマウス設定を開く" = "打开系统鼠标设置";
 "オン" = "开启";
+
 "ポインタ加速" = "指针加速";
 "スクロールの慣性" = "滚动惯性";
 "作者のおすすめ設定" = "作者推荐设置";
@@ -138,6 +136,7 @@
 "作者の設定を適用" = "应用作者推荐设置";
 "作者の設定を保存しました。" = "已保存作者推荐设置。";
 "アプリ設定を適用しました。一部のシステム設定を反映できませんでした。" = "已应用工具设置，部分 macOS 设置未能生效。";
+
 "Gesture Guide" = "手势教程";
 "One-finger double-tap and drag" = "单指双轻点拖拽";
 "In Trackpad Mode, lightly tap twice. Keep your finger down on the second tap and slide to drag. Lift to release." = "在触控板模式下，单指轻点两次，第二下保持接触并滑动即可拖拽，抬手松开。";
@@ -173,6 +172,14 @@
 "Slide three fingers toward the front of the mouse to see open windows and spaces." = "三指朝鼠标前端滑动，查看打开的窗口、桌面和全屏 App。";
 "Slide three fingers toward your wrist to see the active app’s windows." = "三指朝手腕方向滑动，查看当前 App 的所有窗口。";
 "Magic Mouse Trackpad について" = "关于妙控鼠标触控板";
+"Magic Mouse Trackpad" = "妙控鼠标触控板";
 "Slide three fingers toward the front for Mission Control. Reverse toward your wrist to switch gestures without lifting." = "三指向前滑打开调度中心。手指保持接触，反向滑即可继续操作。";
 "Slide three fingers toward your wrist for the current app’s windows. Reverse toward the front without lifting." = "三指朝手腕滑，查看当前 App 的窗口。手指保持接触，可直接向前反滑。";
 "Rest your thumb below two fingers. Pinch to view apps, then spread to show the desktop without lifting." = "拇指在下、两指在上。向内捏合查看 App，保持接触再张开即可显示桌面。";
+
+"Language" = "语言";
+"App language" = "软件语言";
+"Follow macOS" = "跟随 macOS";
+"Version %@" = "版本 %@";
+"View project on GitHub" = "在 GitHub 上查看项目";
+"If this tool helped you, please consider giving the project a star on GitHub." = "如果这个工具帮到了你，欢迎给项目点一颗 Star。";

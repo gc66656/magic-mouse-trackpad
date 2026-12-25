@@ -54,7 +54,6 @@
 "3本指タップで実行" = "3本指タップで実行";
 
 /* メニューバー項目 */
-"Magic Mouse Toolkit について" = "Magic Mouse Toolkit について";
 
 /* 数値の上限 */
 "≤%.3f" = "≤%.3f";
@@ -356,6 +355,7 @@
 /* マクロ録画中の件数表示 */
 "録画中… %dイベント" = "録画中… %dイベント";
 
+
 "Gesture Guide" = "ジェスチャーガイド";
 "One-finger double-tap and drag" = "1本指のダブルタップでドラッグ";
 "In Trackpad Mode, lightly tap twice. Keep your finger down on the second tap and slide to drag. Lift to release." = "トラックパッドモードで軽く2回タップし、2回目は指を離さずに動かすとドラッグできます。指を離すと終了します。";
@@ -395,3 +395,27 @@
 "Slide three fingers toward the front for Mission Control. Reverse toward your wrist to switch gestures without lifting." = "3本指を先端に向けて動かすとMission Controlが開きます。指を離さず手首側に戻すと次のジェスチャに移れます。";
 "Slide three fingers toward your wrist for the current app’s windows. Reverse toward the front without lifting." = "3本指を手首側に動かすと現在のアプリのウインドウが表示されます。指を離さず先端側に戻せます。";
 "Rest your thumb below two fingers. Pinch to view apps, then spread to show the desktop without lifting." = "親指を2本の指の下に置きます。つまむとアプリが表示され、指を離さず広げるとデスクトップが表示されます。";
+
+"Language" = "言語";
+"App language" = "アプリの言語";
+"Follow macOS" = "macOSに合わせる";
+"Version %@" = "バージョン %@";
+"View project on GitHub" = "GitHubでプロジェクトを見る";
+"If this tool helped you, please consider giving the project a star on GitHub." = "このツールが役に立ったら、GitHubでスターを付けていただけるとうれしいです。";
+"2本指タップで右クリック" = "2本指タップで右クリック";
+"macOSのマウス設定" = "macOSのマウス設定";
+"アプリ設定を適用しました。一部のシステム設定を反映できませんでした。" = "アプリ設定を適用しました。一部のシステム設定を反映できませんでした。";
+"オン" = "オン";
+"システムのマウス設定を開く" = "システムのマウス設定を開く";
+"システムの軌跡速度" = "システムの軌跡速度";
+"スクロールの慣性" = "スクロールの慣性";
+"ダブルクリックの間隔" = "ダブルクリックの間隔";
+"ナチュラルスクロール" = "ナチュラルスクロール";
+"ポインタ加速" = "ポインタ加速";
+"マウスのバッテリー" = "マウスのバッテリー";
+"作者が使用する感度、ジェスチャー、macOSのマウス設定を適用します。" = "作者が使用する感度、ジェスチャー、macOSのマウス設定を適用します。";
+"作者のおすすめ設定" = "作者のおすすめ設定";
+"作者の設定を保存しました。" = "作者の設定を保存しました。";
+"作者の設定を適用" = "作者の設定を適用";
+"副ボタンのクリック" = "副ボタンのクリック";
+"取得できません" = "取得できません";

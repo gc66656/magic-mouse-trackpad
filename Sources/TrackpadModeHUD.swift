@@ -118,8 +118,8 @@ private struct HUDView: View {
 
     private var label: String {
         isActive
-            ? NSLocalizedString("トラックパッドモード ON", comment: "トラックパッドモード切替トースト")
-            : NSLocalizedString("トラックパッドモード OFF", comment: "トラックパッドモード切替トースト")
+            ? appLocalizedString("トラックパッドモード ON", comment: "トラックパッドモード切替トースト")
+            : appLocalizedString("トラックパッドモード OFF", comment: "トラックパッドモード切替トースト")
     }
 
     /// ON=トラックパッド面 / OFF=Magic Mouse。色だけでなく図像でも状態が分かるようにする

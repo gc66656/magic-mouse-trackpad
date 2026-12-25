@@ -1,6 +1,6 @@
 # Magic Mouse Trackpad
 
-<img src="docs/media/app-icon.png" width="80" alt="Magic Mouse Trackpad icon">
+<img src="docs/media/app-icon.png" width="96" height="96" alt="Magic Mouse Trackpad app icon">
 
 [简体中文](README.zh-CN.md) · [v1.23 Downloads](https://github.com/gc66656/magic-mouse-trackpad/releases/tag/v1.23)
 

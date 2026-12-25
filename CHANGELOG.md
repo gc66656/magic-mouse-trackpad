@@ -2,6 +2,12 @@
 
 ## Unreleased · 开发中
 
+- Switch the app between Simplified Chinese, Japanese and English from Advanced Settings. Wrap longer labels and make the main settings scrollable.
+- Add the GitHub project link and Star invitation to the About window.
+
+- 在高级设置中即时切换简体中文、日语和英语。较长标签会换行，主界面的设置列表可滚动。
+- 关于窗口新增 GitHub 项目入口和 Star 提示。
+
 - Swipe up with three fingers for Mission Control, or down for the active app’s windows. Reverse either vertical motion or alternate pinch and spread while the same three fingers stay on the mouse. Horizontal Space swipes and two-finger scrolling keep their existing behavior.
 - Update the in-app animations and README GIFs to show continuous motion. Add the centered mouse and translucent pinch gesture app icon.
 

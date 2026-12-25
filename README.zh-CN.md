@@ -1,6 +1,6 @@
 # 妙控鼠标触控板
 
-<img src="docs/media/app-icon.png" width="80" alt="Magic Mouse Trackpad icon">
+<img src="docs/media/app-icon.png" width="96" height="96" alt="妙控鼠标触控板应用图标">
 
 [English](README.md) · [下载 1.23](https://github.com/gc66656/magic-mouse-trackpad/releases/tag/v1.23)
 
