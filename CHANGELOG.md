@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.25-beta.1 · 2026-12-28
+
+**macOS 14 Sonoma 和 15 Sequoia 现开放实验性测试。** 设置窗口和模式提示在旧系统使用磨砂背景，macOS 26 及以上保留 Liquid Glass。Apple 芯片和 Intel 版本均以 macOS 14 为最低编译目标，尚未在 14 或 15 真机上验证全部手势。
+
+- **双指短滑**。两指前后错开、移动距离不同也能参与同向滑动判断。起滑时如果鼠标本体轻微晃动，检测到明确的双指同向位移后可以提前解除防误触限制。较大的本体移动仍会抑制误滚。
+- **原生滚动和短行程助力**。开启「仅使用 macOS 原生滚动」后，滚动事件和松手惯性由系统提供。可单独开启「短行程助力」，增加接触期间的短滑位移。若系统没有发送滚动事件，原生模式不会补发。
+- **作者推荐设置**。点击应用后，指针速度增强约为 1.80，单指移动增益约为 1213，开启原生滚动、短行程助力和三指切换桌面。也会修改系统鼠标设置，包括跟踪速度 1.5、开启指针加速、关闭自然滚动和系统双指切换桌面。安装不会自动套用推荐值。
+
+**Experimental support for macOS 14 Sonoma and 15 Sequoia.** Settings and mode indicators use a frosted background on older systems. macOS 26 and later retain Liquid Glass. Both Apple silicon and Intel builds target macOS 14. Gestures still need hardware testing on 14 and 15.
+
+- **Short two-finger swipes.** Fingers can start at different heights and travel different distances. Clear movement in the same direction can now override a brief scroll block caused by a small mouse wobble. Larger mouse movements still suppress accidental scrolling.
+- **Native scrolling and short swipe assist.** Enable “Native macOS scrolling only” to use system scroll events and momentum. Optional assist adds distance during finger contact. Native mode does not synthesize missing scroll events.
+- **Author preset.** Applying it sets pointer speed boost to about 1.80 and touch gain to about 1213. It enables native scrolling, short swipe assist and three-finger Space switching. It also changes system mouse preferences, setting tracking speed to 1.5, enabling pointer acceleration and disabling natural scrolling and native two-finger Space switching. Installing the beta does not apply the preset.
+
 ## v1.24 · 2026-12-25
 
 - Switch the app between Simplified Chinese, Japanese and English from Advanced Settings. Wrap longer labels and make the main settings scrollable.

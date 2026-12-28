@@ -165,7 +165,7 @@
 "Dock gesture sent" = "已发送 Dock 手势";
 "Could not send Dock gesture" = "无法发送 Dock 手势";
 "Swipe three fingers to move between desktops and full-screen apps. Slide back before lifting to cancel." = "三指横扫可在桌面和全屏 App 之间移动，画面随手指滑动。松手前往回滑可取消。";
-"Recommended: animated three-finger space switching, native two-finger space switching off, and two-axis scrolling with momentum." = "推荐启用跟手的三指桌面切换，关闭系统双指切换，并保留双指横纵滚动和惯性。";
+"Apply the author’s pointer and touch speeds, native scrolling with short swipe assist, and three-finger Space switching. This also changes system mouse settings and turns off two-finger Space switching." = "应用作者的指针速度和触控灵敏度，开启原生滚动、短行程助力和三指切换桌面。此操作也会修改系统鼠标设置，关闭系统双指切换桌面。";
 "Native two-finger space switching" = "系统双指桌面切换";
 "Three-finger swipe up: Mission Control" = "三指上滑打开调度中心";
 "Three-finger swipe down: App windows" = "三指下滑查看当前 App 窗口";
@@ -183,3 +183,7 @@
 "Version %@" = "版本 %@";
 "View project on GitHub" = "在 GitHub 上查看项目";
 "If this tool helped you, please consider giving the project a star on GitHub." = "如果这个工具帮到了你，欢迎给项目点一颗 Star。";
+
+"Native macOS scrolling only" = "仅使用 macOS 原生滚动";
+
+"Short swipe assist" = "短行程助力";

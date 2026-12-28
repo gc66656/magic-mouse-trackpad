@@ -384,7 +384,7 @@
 "Dock gesture sent" = "Dockにジェスチャを送信";
 "Could not send Dock gesture" = "Dockにジェスチャを送信できません";
 "Swipe three fingers to move between desktops and full-screen apps. Slide back before lifting to cancel." = "3本指でスワイプすると、指の動きに合わせてデスクトップやフルスクリーンAppが移動します。指を離す前に戻すとキャンセルできます。";
-"Recommended: animated three-finger space switching, native two-finger space switching off, and two-axis scrolling with momentum." = "3本指の操作スペース切り替えを有効にし、標準の2本指切り替えは無効にします。縦横スクロールと慣性は有効にします。";
+"Apply the author’s pointer and touch speeds, native scrolling with short swipe assist, and three-finger Space switching. This also changes system mouse settings and turns off two-finger Space switching." = "作者のポインタ速度とタッチ感度、短いスワイプの補助付き標準スクロール、3本指の操作スペース切り替えを適用します。システムのマウス設定も変更し、2本指の操作スペース切り替えを無効にします。";
 "Native two-finger space switching" = "標準の2本指操作スペース切り替え";
 "Three-finger swipe up: Mission Control" = "3本指で上にスワイプしてMission Controlを開く";
 "Three-finger swipe down: App windows" = "3本指で下にスワイプしてアプリのウインドウを表示";
@@ -419,3 +419,7 @@
 "作者の設定を適用" = "作者の設定を適用";
 "副ボタンのクリック" = "副ボタンのクリック";
 "取得できません" = "取得できません";
+
+"Native macOS scrolling only" = "macOS標準のスクロールのみ";
+
+"Short swipe assist" = "短いスワイプをアシスト";

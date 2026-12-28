@@ -92,7 +92,8 @@ final class TrackpadModeController: ObservableObject {
     private var naturalScrolling = true
     private var scrollContactDeadline: Double?
     private let scrollContactGrace: Double = 0.065
-    private var opticalScrollSuppressedUntil = -Double.infinity
+    private var scrollIntent = ScrollIntent()
+    private var opticalScrollSuppressedUntil: Double { scrollIntent.blockedUntil }
     private var pendingMapKind: MapGesture.Kind?
     private var pendingMapAmount = 0.0
     private var pendingMapEnd = false
@@ -245,7 +246,7 @@ final class TrackpadModeController: ObservableObject {
     }
 
     private func resetTrackingState() {
-        opticalScrollSuppressedUntil = -.infinity
+        scrollIntent = ScrollIntent()
         horizontalFallback = ScrollAxisFallback()
         horizontalMotion = TouchScrollMotion()
         twoFingerTap = nil
@@ -319,6 +320,13 @@ final class TrackpadModeController: ObservableObject {
         SharedState.shared.lastFrameAt = timestamp
         DebugFeed.shared.pushTouchState(fingerCount: touchingCount, rawCount: touches.count, x: latestPoint?.x ?? 0, y: latestPoint?.y ?? 0)
 
+        if touchingCount == 2, let i = firstIndex, let j = secondIndex,
+           !SharedState.shared.buttonDown, !threeFingerTracking {
+            scrollIntent.sample(touches[i], touches[j], at: timestamp)
+        } else {
+            scrollIntent.endPair()
+        }
+
         if SharedState.shared.buttonDown {
             // The native press owns cursor motion until release. Discard touch
             // tracking so a finger left on the surface cannot turn into a tap.
@@ -359,7 +367,7 @@ final class TrackpadModeController: ObservableObject {
             }
             scrollContactDeadline = nil
             let delta = mapGesture.update(firstTouch, secondTouch, rebaseScroll: rebaseScroll)
-            if mapGesture.kind == .scroll {
+            if mapGesture.kind == .scroll && !settings.nativeScrollOnly {
                 horizontalFallback.sample(mapGesture.fallbackScrollDelta, at: timestamp)
                 horizontalMotion.sample(mapGesture.fallbackScrollDelta, at: timestamp)
             }
@@ -375,7 +383,7 @@ final class TrackpadModeController: ObservableObject {
                   (mapGesture.kind == .scroll || (mapGesture.kind == nil && twoFingerTap == nil)),
                   mapGesture.tracks(firstTouch) {
             if scrollContactDeadline == nil {
-                scrollContactDeadline = timestamp + scrollContactGrace
+                scrollContactDeadline = timestamp + (mapGesture.kind == .scroll ? 0.095 : scrollContactGrace)
             }
             return
         } else {
@@ -607,16 +615,16 @@ final class TrackpadModeController: ObservableObject {
         defer { os_unfair_lock_unlock(&accLock) }
         guard acceptingTouches else { return false }
         let shared = SharedState.shared
-        if shared.fingerCount == 2, time - shared.lastFrameAt < 0.08,
-           hypot(delta.x, delta.y) >= 0.75 {
-            if time >= opticalScrollSuppressedUntil {
+        let pair = shared.fingerCount == 2 && time - shared.lastFrameAt < 0.08
+        let wasBlocked = time < opticalScrollSuppressedUntil
+        if pair && scrollIntent.moved(delta, at: time) {
+            if !wasBlocked {
                 endTwoFingerMotion()
                 horizontalFallback = ScrollAxisFallback()
                 horizontalMotion = TouchScrollMotion()
                 pendingMapKind = nil
                 pendingMapAmount = 0
             }
-            opticalScrollSuppressedUntil = time + 0.080
         }
         if pendingDragRelease { return true }
         guard trackedID != nil, dragCandidate else { return false }
@@ -859,6 +867,7 @@ final class TrackpadModeController: ObservableObject {
     /// The hardware callback only accumulates input. Post events in order on the output queue.
     private func drainAndPost() {
         let now = CACurrentMediaTime()
+        let nativeOnly = SettingsStore.shared.snapshot.nativeScrollOnly
         os_unfair_lock_lock(&accLock)
         let delta = CGPoint(x: accDX, y: accDY)
         let clicks = pendingClicks
@@ -876,8 +885,13 @@ final class TrackpadModeController: ObservableObject {
         let scrolling = mapGesture.kind == .scroll
         let suppressScroll = now < opticalScrollSuppressedUntil
         let useNativeWheel = horizontalFallback.hasNativeWheel
-        let horizontal = horizontalFallback.standalone(at: now, ended: !scrolling, active: horizontalOutput.isDirect)
-        let horizontalVelocity = horizontalMotion.releaseVelocity(at: now)
+        let horizontal = nativeOnly ? .zero : horizontalFallback.standalone(at: now, ended: !scrolling, active: horizontalOutput.isDirect)
+        let horizontalVelocity = nativeOnly ? .zero : horizontalMotion.releaseVelocity(at: now)
+        if nativeOnly && (useNativeWheel || horizontalOutput.isDirect) {
+            horizontalFallback = ScrollAxisFallback()
+            horizontalMotion = TouchScrollMotion()
+            fallbackRemainder = .zero
+        }
         let touching = SharedState.shared.fingerCount >= 2 || trackedID != nil
         let beginHold = beginStationaryHold(at: now)
         let endDrag = pendingDragRelease
@@ -936,7 +950,7 @@ final class TrackpadModeController: ObservableObject {
             SynthesizedClick.post(button: .right)
             DebugFeed.shared.pushEvent(appLocalizedString("Trackpad two-finger tap", comment: "Trackpad gesture event"))
         }
-        if suppressScroll || useNativeWheel {
+        if nativeOnly || suppressScroll || useNativeWheel {
             horizontalOutput.cancel()
         } else {
             let gain = naturalScrolling ? 900.0 : -900.0

@@ -20,9 +20,9 @@ FLAGS=(-import-objc-header Sources/MultitouchBridge.h
        -framework AppKit -framework SwiftUI -framework QuartzCore -framework IOKit -O)
 
 mkdir -p "$BUILD_DIR"
-# フェーズ2のLiquid Glass(glassEffect)はmacOS 26+のAPIのためターゲットを引き上げ
-swiftc "${SWIFT_FILES[@]}" "${FLAGS[@]}" -target arm64-apple-macos26.0  -o "$BUILD_DIR/$BIN-arm64"
-swiftc "${SWIFT_FILES[@]}" "${FLAGS[@]}" -target x86_64-apple-macos26.0 -o "$BUILD_DIR/$BIN-x86_64"
+MIN_OS=$(/usr/libexec/PlistBuddy -c "Print :LSMinimumSystemVersion" "$APP_INFO_PLIST")
+swiftc "${SWIFT_FILES[@]}" "${FLAGS[@]}" -target "arm64-apple-macos$MIN_OS"  -o "$BUILD_DIR/$BIN-arm64"
+swiftc "${SWIFT_FILES[@]}" "${FLAGS[@]}" -target "x86_64-apple-macos$MIN_OS" -o "$BUILD_DIR/$BIN-x86_64"
 lipo -create "$BUILD_DIR/$BIN-arm64" "$BUILD_DIR/$BIN-x86_64" -output "$BUILD_DIR/$BIN"
 
 rm -rf "$BUILD_DIR/$APP"

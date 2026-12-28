@@ -185,3 +185,23 @@ struct SliderRow: View {
         .frame(minHeight: DS.Layout.rowHeight)
     }
 }
+
+extension View {
+    @ViewBuilder
+    func glassOrMaterial<S: Shape>(in shape: S) -> some View {
+        if #available(macOS 26.0, *) {
+            glassEffect(.regular, in: shape)
+        } else {
+            background(.regularMaterial, in: shape)
+        }
+    }
+
+    @ViewBuilder
+    func hideTopScrollEdgeIfAvailable() -> some View {
+        if #available(macOS 26.0, *) {
+            scrollEdgeEffectHidden(true, for: .top)
+        } else {
+            self
+        }
+    }
+}

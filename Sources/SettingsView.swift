@@ -27,6 +27,8 @@ struct SettingsView: View {
     @ObservedObject private var macroRecorder = MacroRecorder.shared
     @AppStorage(AppSettings.Key.middleClickEnabled) private var middleClickEnabled: Bool = false
     @AppStorage(AppSettings.Key.threeFingerSpaceSwipe) private var threeFingerSpaceSwipe = true
+    @AppStorage(AppSettings.Key.nativeScrollOnly) private var nativeScrollOnly = false
+    @AppStorage(AppSettings.Key.shortScrollBoost) private var shortScrollBoost = false
     @AppStorage(AppSettings.Key.verticalScrollOnly) private var verticalScrollOnly: Bool = false
     @AppStorage(AppSettings.Key.rightZoneMinX) private var rightZoneMinX: Double = 0.6
 
@@ -129,7 +131,7 @@ struct SettingsView: View {
         // scroll edge effect(タイトルバー下ブラー)はタイトルバー領域に白帯を描くため
         // 無効化(2026-07-07)。ヘッダーまで透けるガラスを優先する。
         // GlassWindowのツールバー不使用とペアの設定(知見: liquid-glass-design-guideline)
-        .scrollEdgeEffectHidden(true, for: .top)
+        .hideTopScrollEdgeIfAvailable()
         .frame(width: DS.Layout.windowSize.width, height: DS.Layout.windowSize.height)
         // Figma node 4:179 の背景構造(2026-07-10確定): 全面ガラスではなく、
         // ガラスは縁8pxのリムとしてだけ見え、その内側に白プレート(角丸はDS.Plate.radius)を敷く。
@@ -143,7 +145,7 @@ struct SettingsView: View {
         .background(
             ZStack {
                 SwiftUI.Color.clear
-                    .glassEffect(.regular, in: Rectangle())
+                    .glassOrMaterial(in: Rectangle())
                 RoundedRectangle(cornerRadius: DS.Plate.radius, style: .continuous)
                     .fill(DS.Color.plateBase)
                     .overlay(
@@ -217,6 +219,12 @@ struct SettingsView: View {
                 .notifyOnChange(of: middleClickEnabled)
             toggleRow(appLocalizedString("縦方向のみにスクロール(横スクロール無効)", comment: "メイン設定トグル"), isOn: $verticalScrollOnly)
                 .notifyOnChange(of: verticalScrollOnly)
+            toggleRow(appLocalizedString("Native macOS scrolling only", comment: "Scroll mode toggle"), isOn: $nativeScrollOnly)
+                .notifyOnChange(of: nativeScrollOnly)
+            if nativeScrollOnly {
+                toggleRow(appLocalizedString("Short swipe assist", comment: "Scroll assist"), isOn: $shortScrollBoost)
+                    .notifyOnChange(of: shortScrollBoost)
+            }
 
             if !tapAlwaysLeftClick {
                 SliderRow(appLocalizedString("右クリックの開始位置", comment: "Main settings label"),
@@ -461,7 +469,7 @@ struct SettingsView: View {
 
             Section(header: sectionHeader(appLocalizedString("作者のおすすめ設定", comment: "Author-recommended settings"))) {
                 caption(appLocalizedString("作者が使用する感度、ジェスチャー、macOSのマウス設定を適用します。", comment: "Preset description"))
-                caption(appLocalizedString("Recommended: animated three-finger space switching, native two-finger space switching off, and two-axis scrolling with momentum.", comment: "Recommended gesture settings"))
+                caption(appLocalizedString("Apply the author’s pointer and touch speeds, native scrolling with short swipe assist, and three-finger Space switching. This also changes system mouse settings and turns off two-finger Space switching.", comment: "Recommended gesture settings"))
                 Button(appLocalizedString("作者の設定を適用", comment: "Apply author preset")) {
                     presetResult = AuthorMousePreset.apply()
                 }

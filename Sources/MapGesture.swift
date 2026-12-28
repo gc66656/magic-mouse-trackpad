@@ -78,7 +78,12 @@ struct MapGesture {
                 > firstDistance * secondDistance * 0.45
             let coherentSideways = abs(dx) >= abs(dy) * 0.45 && travel >= 0.0055
                 && min(firstDistance, secondDistance) >= 0.0015 && aligned
-            if coherentSideways {
+            // Staggered fingertips often travel unequal distances. Require
+            // positive motion from both, without requiring matching reach.
+            let unequalStroke = travel >= 0.006 && aligned
+                && min(firstDistance, secondDistance) >= 0.0012
+                && max(firstDistance, secondDistance) >= 0.008
+            if coherentSideways || unequalStroke {
                 kind = .scroll
             } else if canTransform, pinch >= 0.041, pinch >= travel * 2.4, pinch > turnTravel * 1.75 {
                 kind = .magnify

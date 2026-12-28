@@ -16,6 +16,8 @@ struct SettingsSnapshot {
     var threeFingerTapEnabled: Bool
     var threeFingerTapAction: ActionKind
     var middleClickEnabled: Bool
+    var nativeScrollOnly: Bool
+    var shortScrollBoost: Bool
     var verticalScrollOnly: Bool
     var threeFingerSpaceSwipe: Bool
 
@@ -58,6 +60,8 @@ final class AppSettings {
         static let threeFingerTapAction = "mmt.tap3.action"
         static let middleClickEnabled = "mmt.middle.enabled"
         static let threeFingerSpaceSwipe = "mmt.spaces.threeFingerSwipe"
+        static let nativeScrollOnly = "mmt.scroll.nativeOnly"
+        static let shortScrollBoost = "mmt.scroll.shortBoost"
         static let verticalScrollOnly = "mmt.scroll.verticalOnly"
 
         static let rightZoneMinX = "mmt.zone.rightMinX"
@@ -98,6 +102,8 @@ final class AppSettings {
         Key.threeFingerTapAction: defaultThreeFingerTapActionJSON,
         Key.middleClickEnabled: false,
         Key.verticalScrollOnly: false,
+        Key.nativeScrollOnly: false,
+        Key.shortScrollBoost: false,
         Key.threeFingerSpaceSwipe: true,
 
         Key.rightZoneMinX: 0.6,
@@ -263,7 +269,10 @@ final class AppSettings {
         for (key, value) in Self.defaultValues where key != Key.threeFingerTapAction {
             defaults.set(value, forKey: key)
         }
-        defaults.set(false, forKey: Key.middleClickEnabled)
+        defaults.set(1.800515379581152, forKey: Key.pointerSpeedBoost)
+        defaults.set(1212.835405759162, forKey: Key.trackpadModeGain)
+        defaults.set(true, forKey: Key.nativeScrollOnly)
+        defaults.set(true, forKey: Key.shortScrollBoost)
         notifyChanged()
     }
 
@@ -293,6 +302,8 @@ final class AppSettings {
             threeFingerTapEnabled: threeFingerTapEnabled,
             threeFingerTapAction: threeFingerTapAction,
             middleClickEnabled: middleClickEnabled,
+            nativeScrollOnly: defaults.bool(forKey: Key.nativeScrollOnly),
+            shortScrollBoost: defaults.bool(forKey: Key.shortScrollBoost),
             verticalScrollOnly: verticalScrollOnly,
             threeFingerSpaceSwipe: defaults.bool(forKey: Key.threeFingerSpaceSwipe),
             rightZoneMinX: rightZoneMinX,

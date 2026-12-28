@@ -33,6 +33,36 @@ final class EventInterceptor {
 
     private var eventTap: CFMachPort?
     private var nativeMagicMouseScroll = false
+    private var assistTime = -1e9
+    private var assistSpeed = 0.0
+    private var assistResidual = CGPoint.zero
+
+    // Scale both axes together. Only direct contact samples enter this path.
+    private func assistSwipe(_ event: CGEvent, now: Double, began: Bool) {
+        let x = Double(event.getIntegerValueField(.scrollWheelEventPointDeltaAxis2))
+        let y = Double(event.getIntegerValueField(.scrollWheelEventPointDeltaAxis1))
+        let reset = began || now - assistTime > 0.08
+        if reset { assistResidual = .zero; assistSpeed = 0 }
+        guard x != 0 || y != 0 else { return }
+        let dt = reset ? 0.012 : min(0.035, max(0.005, now - assistTime))
+        assistTime = now
+        let speed = hypot(x, y) / dt
+        assistSpeed += (speed - assistSpeed) * (reset ? 1 : 1 - exp(-dt / 0.023))
+        let v = max(0, assistSpeed - 95)
+        let gain = 1 + 0.68 * v / (v + 210) / (1 + pow(v / 1550, 2))
+        func scale(_ d: Double, _ residual: inout CGFloat, _ point: CGEventField, _ fixed: CGEventField, _ raw: CGEventField) {
+            guard d != 0 else { return }
+            let pixels = d * gain + residual
+            residual = pixels - pixels.rounded()
+            let lines = event.getDoubleValueField(fixed)
+            let ticks = event.getIntegerValueField(raw)
+            event.setIntegerValueField(raw, value: Int64((Double(ticks) * gain).rounded()))
+            event.setIntegerValueField(point, value: Int64(pixels.rounded()))
+            event.setDoubleValueField(fixed, value: lines * gain)
+        }
+        scale(x, &assistResidual.x, .scrollWheelEventPointDeltaAxis2, .scrollWheelEventFixedPtDeltaAxis2, .scrollWheelEventDeltaAxis2)
+        scale(y, &assistResidual.y, .scrollWheelEventPointDeltaAxis1, .scrollWheelEventFixedPtDeltaAxis1, .scrollWheelEventDeltaAxis1)
+    }
     private var runLoopSource: CFRunLoopSource?
 
     /// メニューバーの状態表示用
@@ -234,7 +264,10 @@ final class EventInterceptor {
                     guard builtIn || magicMouse || finishing else { return nil }
                     if builtIn || magicMouse { nativeMagicMouseScroll = magicMouse && !builtIn }
                     preserveBothAxes = nativeMagicMouseScroll
-                    if magicMouse && !builtIn {
+                    let scrollSettings = SettingsStore.shared.snapshot
+                    if magicMouse && !builtIn && scrollSettings.nativeScrollOnly && scrollSettings.shortScrollBoost {
+                        assistSwipe(event, now: now, began: !active || scrollPhase == 1)
+                    } else if magicMouse && !builtIn && !scrollSettings.nativeScrollOnly {
                         TrackpadModeController.shared.supplementNativeScrollAxes(event)
                     }
                     shared.trackpadScrollPassthrough = true

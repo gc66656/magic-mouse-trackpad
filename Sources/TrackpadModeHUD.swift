@@ -145,7 +145,7 @@ private struct HUDView: View {
         }
         .padding(.horizontal, DS.Space.l)
         .padding(.vertical, DS.Space.m)
-        .glassEffect(.regular, in: Capsule())
+        .glassOrMaterial(in: Capsule())
         .fixedSize()
     }
 }
