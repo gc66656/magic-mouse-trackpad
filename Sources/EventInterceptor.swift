@@ -66,6 +66,11 @@ final class EventInterceptor {
     private var runLoopSource: CFRunLoopSource?
 
     /// メニューバーの状態表示用
+    var isEnabled: Bool {
+        guard let eventTap else { return false }
+        return CFMachPortIsValid(eventTap) && CGEvent.tapIsEnabled(tap: eventTap)
+    }
+
     var isRunning: Bool { eventTap != nil }
 
     private init() {

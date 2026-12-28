@@ -60,9 +60,11 @@ struct SettingsView: View {
     @ObservedObject private var trackpadMode = TrackpadModeController.shared
     @State private var showDetailSettings = false
     @State private var zoneDetailExpanded = false
-    @State private var presetResult: Bool?
+    @State private var presetResult: AuthorMousePreset.Outcome?
     @AppStorage(MouseGestureGuide.automaticDisplayKey) private var hideAutomaticGuide = false
     @State private var showGestureGuide = false
+    @State private var showSetup = false
+    @State private var guideAfterSetup = false
     @State private var checkedAutomaticGuide = false
 
     @State private var tap3ActionKind: BoundActionKind = AppSettings.shared.threeFingerTapAction.isTrackpadToggle ? .trackpadToggle : .macro
@@ -165,7 +167,19 @@ struct SettingsView: View {
             debugFeed.isActive = true
             if !checkedAutomaticGuide {
                 checkedAutomaticGuide = true
-                showGestureGuide = !hideAutomaticGuide
+                showSetup = !UserDefaults.standard.bool(forKey: MouseSetup.completedKey)
+                guideAfterSetup = showSetup && !hideAutomaticGuide
+                showGestureGuide = !showSetup && !hideAutomaticGuide
+            }
+        }
+        .sheet(isPresented: $showSetup, onDismiss: {
+            showGestureGuide = guideAfterSetup
+            guideAfterSetup = false
+        }) {
+            MouseSetup { completed in
+                if completed { UserDefaults.standard.set(true, forKey: MouseSetup.completedKey) }
+                guideAfterSetup = guideAfterSetup && completed
+                showSetup = false
             }
         }
         .sheet(isPresented: $showGestureGuide) {
@@ -237,6 +251,9 @@ struct SettingsView: View {
             // ボタンの文法は .bordered 1本に統一し、階層は controlSize だけで表す(2026-07-27)。
             // 「詳細設定」はページ遷移という主要アクションなので regular、録画/クリア等の
             // 副次アクションと周囲のトグル行は small に揃える(.borderedProminent は使わない)。
+            Button { showSetup = true } label: {
+                Label(appLocalizedString("Mouse setup", comment: "Setup guide"), systemImage: "checklist")
+            }.buttonStyle(.bordered)
             HStack {
                 Button {
                     showGestureGuide = true
@@ -475,9 +492,7 @@ struct SettingsView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 if let presetResult {
-                    caption(presetResult
-                        ? appLocalizedString("作者の設定を保存しました。", comment: "Preset saved")
-                        : appLocalizedString("アプリ設定を適用しました。一部のシステム設定を反映できませんでした。", comment: "Partial preset application"))
+                    caption(presetResult.message)
                 }
             }
 

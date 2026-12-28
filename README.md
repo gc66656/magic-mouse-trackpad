@@ -2,9 +2,11 @@
 
 <img src="docs/media/app-icon.png" width="96" height="96" alt="Magic Mouse Trackpad app icon">
 
-[简体中文](README.zh-CN.md) · [v1.24 Downloads](https://github.com/gc66656/magic-mouse-trackpad/releases/tag/v1.24) · [Download v1.25 Beta 1](https://github.com/gc66656/magic-mouse-trackpad/releases/download/v1.25-beta.1/Magic-Mouse-Trackpad-1.25-beta.1-macOS.zip)
+[简体中文](README.zh-CN.md) · [Download v1.25](https://github.com/gc66656/magic-mouse-trackpad/releases/download/v1.25/Magic-Mouse-Trackpad-1.25-macOS.zip)
 
-**December 28, 2026 update** · Experimental support for macOS 14 Sonoma and 15 Sequoia uses frosted backgrounds. macOS 26 and later retain Liquid Glass. The beta improves short two-finger swipe detection. The optional author preset now includes native momentum, short swipe assist and updated pointer speed. Applying it changes system mouse preferences. Gestures on older systems still need hardware testing. [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/gc66656/magic-mouse-trackpad/issues)
+**v1.25 · December 28, 2026** · Check mouse connection, Accessibility and input control in the new setup guide. Keep your preferences or apply the author preset. Try native momentum and optional short swipe assist. [Changelog](CHANGELOG.md)
+
+**One universal download** for Apple silicon and Intel. Support for macOS 14 and 15 is experimental pending hardware testing. macOS 26 and later retain Liquid Glass.
 
 Use an Apple Magic Mouse as a small trackpad. Leave the mouse on your desk and use its touch surface to move the pointer, scroll, zoom, rotate, and drag.
 
@@ -34,11 +36,11 @@ The upstream project already moves the pointer from touch input and passes throu
 
 ## Install
 
-1. Choose the beta above for experimental macOS 14 and 15 support, or download `Magic-Mouse-Trackpad-1.24-macOS.zip` from [Release v1.24](https://github.com/gc66656/magic-mouse-trackpad/releases/tag/v1.24) and extract it.
+1. [Download v1.25](https://github.com/gc66656/magic-mouse-trackpad/releases/download/v1.25/Magic-Mouse-Trackpad-1.25-macOS.zip), quit the previous version and unzip the app.
 2. Move **Magic Mouse Trackpad.app** to Applications and open it. This community build is ad-hoc signed and is not Apple-notarized. If macOS blocks it, review the download and use **System Settings → Privacy & Security → Open Anyway**, or build it from source.
-3. Enable the app in **System Settings → Privacy & Security → Accessibility**. Trackpad Mode starts automatically after permission is available and can be toggled from the menu bar.
+3. Follow Mouse Setup to enable Accessibility. Once all three checks pass, keep your settings or apply the author preset, which also changes system mouse preferences.
 
-Stable v1.24 requires macOS 26 or later. The beta adds experimental support for macOS 14 and 15. Both builds require a Magic Mouse, run on Apple silicon and Intel, and offer English, Japanese and Simplified Chinese.
+Requires an Apple Magic Mouse. The interface supports English, Japanese and Simplified Chinese.
 
 ## Gestures
 

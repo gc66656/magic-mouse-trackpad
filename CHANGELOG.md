@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.25 · 2026-12-28
+
+- **首次启动向导**。按图示打开辅助功能设置，检查鼠标连接、授权和输入控制是否就绪。重装后可从 Finder 定位当前应用，避免选到同名旧版。主界面可随时重新打开「鼠标设置向导」。
+- **可选的作者推荐设置**。保留原设置，或应用独立保存的作者配置，包括指针速度增强 1.80、单指移动增益 1213、原生滚动和短行程助力。应用推荐值还会调整系统鼠标设置，包括开启指针加速、关闭自然滚动和原生双指切换桌面。
+- **双指短滑**。改善两指前后错位和轻微晃动时的识别。原生模式下由 macOS 提供滚动和惯性，短行程助力只在手指接触期间增加位移。
+- **系统兼容性**。macOS 26 及以上保留液态玻璃。macOS 14 Sonoma 和 15 Sequoia 使用磨砂背景，属于实验性支持，手势仍需旧系统真机验证。
+
+- **First-run setup** guides you through Accessibility and checks the mouse connection, permission and active input control separately. Locate the running app in Finder after reinstalling. Reopen Mouse Setup from the main screen anytime.
+- **Optional author preset** lets you keep your settings or use a saved configuration with pointer boost 1.80, touch gain 1213, native scrolling and short swipe assist. Applying it also changes system mouse settings, enabling acceleration and disabling natural scrolling and native two-finger Space switching.
+- **Short two-finger swipes** tolerate uneven finger placement and slight mouse movement. In native mode macOS provides scroll events and momentum. Optional assistance adds distance only during finger contact.
+- **Compatibility** retains Liquid Glass on macOS 26 and later. macOS 14 Sonoma and 15 Sequoia use frosted backgrounds. Support for these two systems is experimental pending gesture tests on hardware.
+
 ## v1.25-beta.1 · 2026-12-28
 
 **macOS 14 Sonoma 和 15 Sequoia 现开放实验性测试。** 设置窗口和模式提示在旧系统使用磨砂背景，macOS 26 及以上保留 Liquid Glass。Apple 芯片和 Intel 版本均以 macOS 14 为最低编译目标，尚未在 14 或 15 真机上验证全部手势。

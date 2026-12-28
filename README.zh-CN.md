@@ -2,9 +2,11 @@
 
 <img src="docs/media/app-icon.png" width="96" height="96" alt="妙控鼠标触控板应用图标">
 
-[English](README.md) · [下载 1.24](https://github.com/gc66656/magic-mouse-trackpad/releases/tag/v1.24) · [下载 v1.25 Beta 1](https://github.com/gc66656/magic-mouse-trackpad/releases/download/v1.25-beta.1/Magic-Mouse-Trackpad-1.25-beta.1-macOS.zip)
+[English](README.md) · [下载 v1.25](https://github.com/gc66656/magic-mouse-trackpad/releases/download/v1.25/Magic-Mouse-Trackpad-1.25-macOS.zip)
 
-**今日更新 · 2026-12-28**　macOS 14 Sonoma、15 Sequoia 开放实验性测试，旧系统使用磨砂背景，26 及以上保留液态玻璃。新版优化双指短滑识别，作者推荐设置加入原生惯性、短行程助力和新的指针速度。应用推荐值会修改系统鼠标设置。旧系统手势仍需真机验证。[更新日志](CHANGELOG.md) · [反馈问题](https://github.com/gc66656/magic-mouse-trackpad/issues)
+**v1.25 · 2026-12-28**　首次启动向导会检测鼠标连接、辅助功能权限和输入控制。可保留现有设置或应用作者推荐值。双指短滑支持原生惯性和可选的短行程助力。[更新日志](CHANGELOG.md)
+
+**一个下载包**，适用于 Apple 芯片和 Intel Mac。macOS 14、15 为实验性支持，手势仍需真机验证。macOS 26 及以上保留液态玻璃。
 
 把苹果妙控鼠标当作一块小触控板。鼠标可以留在桌面原地，用表面触控移动光标、滚动、缩放、旋转和拖拽。
 
@@ -34,11 +36,11 @@
 
 ## 安装
 
-1. 选择上方测试版（macOS 14、15 实验性支持）或从 [1.24 发布页](https://github.com/gc66656/magic-mouse-trackpad/releases/tag/v1.24) 下载 `Magic-Mouse-Trackpad-1.24-macOS.zip` 并解压。
+1. [下载 v1.25](https://github.com/gc66656/magic-mouse-trackpad/releases/download/v1.25/Magic-Mouse-Trackpad-1.25-macOS.zip)，退出旧版并解压。
 2. 将 **Magic Mouse Trackpad.app** 移到「应用程序」并打开。公开下载使用临时签名，未经过 Apple 公证。如果 macOS 拦截，请确认下载来源后到「系统设置 → 隐私与安全性」选择「仍要打开」，也可以自行从源码构建。
-3. 在「系统设置 → 隐私与安全性 → 辅助功能」授权。授权后默认开启触控板模式，可从菜单栏切换。
+3. 按「鼠标设置向导」开启辅助功能，确认三项检测就绪，再选择保留当前设置或应用作者推荐设置。推荐值也会修改系统鼠标偏好。
 
-稳定版 v1.24 需要 macOS 26 或以上。测试版可在 macOS 14、15 上试用。两个版本均需要妙控鼠标，包含 Apple 芯片和 Intel 架构，支持简体中文、日语和英语。
+需要苹果妙控鼠标。界面支持简体中文、日语和英语。
 
 ## 手势
 

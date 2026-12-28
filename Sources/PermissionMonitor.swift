@@ -20,15 +20,14 @@ enum PermissionMonitor {
     private static var consecutiveGranted = 0
     private static var lastReportedGranted: Bool?
 
-    /// 本タップ(.cghidEventTap + .headInsertEventTap)とは無関係な、判定専用の
-    /// 軽量タップを作って即破棄する。.listenOnly かつ .cgSessionEventTap /
-    /// .tailAppendEventTap を使い、本タップの登録・イベント配送に一切干渉しない。
+    // Probe the same mouse permission as the real tap without listening to keyboard input.
     static func canCreateEventTap() -> Bool {
+        guard CGPreflightPostEventAccess() else { return false }
         guard let tap = CGEvent.tapCreate(
-            tap: .cgSessionEventTap,
+            tap: .cghidEventTap,
             place: .tailAppendEventTap,
-            options: .listenOnly,
-            eventsOfInterest: CGEventMask(1 << CGEventType.keyDown.rawValue),
+            options: .defaultTap,
+            eventsOfInterest: CGEventMask(1 << CGEventType.scrollWheel.rawValue),
             callback: { _, _, event, _ in Unmanaged.passUnretained(event) },
             userInfo: nil
         ) else { return false }

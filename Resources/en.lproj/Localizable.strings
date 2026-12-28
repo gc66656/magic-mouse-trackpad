@@ -421,3 +421,34 @@
 "Native macOS scrolling only" = "Native macOS scrolling only";
 
 "Short swipe assist" = "Short swipe assist";
+
+/* Mouse setup */
+"Mouse setup" = "Mouse setup";
+"Ready" = "Ready";
+"Pending" = "Pending";
+"Connect your Magic Mouse, then allow Accessibility so the app can move the pointer, click and separate one-finger movement from two-finger scrolling." = "Connect your Magic Mouse, then allow Accessibility so the app can move the pointer, click and separate one-finger movement from two-finger scrolling.";
+"Mouse connected" = "Mouse connected";
+"Accessibility" = "Accessibility";
+"Input control" = "Input control";
+"Open Bluetooth settings" = "Open Bluetooth settings";
+"System Settings → Privacy & Security → Accessibility" = "System Settings → Privacy & Security → Accessibility";
+"Example" = "Example";
+"Turn on the switch for this app. If a previous copy has the same name, drag the current app from Finder into the list. Return here to check the result." = "Turn on the switch for this app. If a previous copy has the same name, drag the current app from Finder into the list. Return here to check the result.";
+"Open Accessibility" = "Open Accessibility";
+"Show app in Finder" = "Show app in Finder";
+"If input control stays pending, check that the app is enabled. Retry after granting access." = "If input control stays pending, check that the app is enabled. Retry after granting access.";
+"Enable and retry" = "Enable and retry";
+"Enable Trackpad Mode" = "Enable Trackpad Mode";
+"Try sliding one finger to move the pointer and two to scroll." = "Try sliding one finger to move the pointer and two to scroll.";
+"Pointer boost 1.80 · Touch gain 1213" = "Pointer boost 1.80 · Touch gain 1213";
+"Tap to click, two-finger right-click and native scrolling with short swipe assist" = "Tap to click, two-finger right-click and native scrolling with short swipe assist";
+"Trackpad Mode and three-finger Space switching" = "Trackpad Mode and three-finger Space switching";
+"System mouse settings will also change" = "System mouse settings will also change";
+"Tracking speed 1.5, acceleration on, natural scrolling off and two-finger Space switching off. This also changes click and swipe options." = "Tracking speed 1.5, acceleration on, natural scrolling off and two-finger Space switching off. This also changes click and swipe options.";
+"Keep your settings to leave everything unchanged. You can apply the preset later in Advanced Settings." = "Keep your settings to leave everything unchanged. You can apply the preset later in Advanced Settings.";
+"Use the author’s settings?" = "Use the author’s settings?";
+"Back" = "Back";
+"Keep my settings" = "Keep my settings";
+"Set up later" = "Set up later";
+"Continue" = "Continue";
+"App settings applied. Check pointer speed and acceleration in System Settings → Mouse. macOS did not confirm the live pointer settings." = "App settings applied. Check pointer speed and acceleration in System Settings → Mouse. macOS did not confirm the live pointer settings.";

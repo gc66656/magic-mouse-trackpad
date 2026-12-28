@@ -44,7 +44,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // トラッキング速度ブースト: 元値の保持と現在設定の適用
         PointerSpeedManager.shared.start()
 
-        showAccessibilityPromptIfNeeded()
+
 
         // 権限の有無は PermissionMonitor が生存期間中ずっとポーリングし続ける
         // (AXIsProcessTrusted は権限OFF直後もtrueを返し続けるため信頼できない。
@@ -62,7 +62,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(willSleep), name: NSWorkspace.willSleepNotification, object: nil)
 
-        if !UserDefaults.standard.bool(forKey: MouseGestureGuide.automaticDisplayKey)
+        if !UserDefaults.standard.bool(forKey: MouseSetup.completedKey)
+            || !UserDefaults.standard.bool(forKey: MouseGestureGuide.automaticDisplayKey)
             || ProcessInfo.processInfo.environment["MMT_OPEN_SETTINGS"] == "1" {
             DispatchQueue.main.async { [weak self] in self?.openSettings() }
         }
@@ -125,15 +126,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     // MARK: - 権限フロー
-
-    /// 初回起動時などまだ未許可の場合、システムのアクセシビリティ許可ダイアログを
-    /// 一度だけ表示するためのトリガー。実行中の権限変化の検知には使わない
-    /// (AXIsProcessTrustedWithOptions もキャッシュの影響を受けるため)。
-    private func showAccessibilityPromptIfNeeded() {
-        let options: NSDictionary = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true]
-        let trusted = AXIsProcessTrustedWithOptions(options)
-        MMTLog.log("アクセシビリティ権限(起動時点): \(trusted ? "許可済み" : "未許可(システムダイアログを表示)")")
-    }
 
     private func onPermissionGranted() {
         MMTLog.log("アクセシビリティ権限を検知(許可)")

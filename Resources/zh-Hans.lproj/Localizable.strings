@@ -187,3 +187,34 @@
 "Native macOS scrolling only" = "仅使用 macOS 原生滚动";
 
 "Short swipe assist" = "短行程助力";
+
+/* Mouse setup */
+"Mouse setup" = "鼠标设置向导";
+"Ready" = "已就绪";
+"Pending" = "待确认";
+"Connect your Magic Mouse, then allow Accessibility so the app can move the pointer, click and separate one-finger movement from two-finger scrolling." = "连接妙控鼠标并允许辅助功能访问。应用需要这项权限来移动光标、模拟点击，并区分单指移动和双指滚动。";
+"Mouse connected" = "鼠标连接";
+"Accessibility" = "辅助功能权限";
+"Input control" = "鼠标输入控制";
+"Open Bluetooth settings" = "打开蓝牙设置";
+"System Settings → Privacy & Security → Accessibility" = "系统设置 → 隐私与安全性 → 辅助功能";
+"Example" = "示意图";
+"Turn on the switch for this app. If a previous copy has the same name, drag the current app from Finder into the list. Return here to check the result." = "打开应用旁的开关。如果列表里有同名旧版，请从 Finder 将当前应用拖入列表。回到这里即可查看检测结果。";
+"Open Accessibility" = "打开辅助功能设置";
+"Show app in Finder" = "在 Finder 中显示当前应用";
+"If input control stays pending, check that the app is enabled. Retry after granting access." = "如果输入控制仍未就绪，请确认软件已启用，授权后再试。";
+"Enable and retry" = "启用并重试";
+"Enable Trackpad Mode" = "开启触控板模式";
+"Try sliding one finger to move the pointer and two to scroll." = "试试单指滑动移动光标，双指滑动滚动页面。";
+"Pointer boost 1.80 · Touch gain 1213" = "指针速度增强 1.80 · 单指移动增益 1213";
+"Tap to click, two-finger right-click and native scrolling with short swipe assist" = "轻点单击、双指轻点右键、原生滚动和短行程助力";
+"Trackpad Mode and three-finger Space switching" = "触控板模式和三指横扫切换桌面";
+"System mouse settings will also change" = "也会修改系统鼠标设置";
+"Tracking speed 1.5, acceleration on, natural scrolling off and two-finger Space switching off. This also changes click and swipe options." = "跟踪速度设为 1.5，开启指针加速，关闭自然滚动和系统双指切换桌面。同时调整点击和轻扫选项。";
+"Keep your settings to leave everything unchanged. You can apply the preset later in Advanced Settings." = "选择保留当前设置就不会改动参数。以后仍可在「高级设置」中应用推荐值。";
+"Use the author’s settings?" = "使用作者推荐设置吗？";
+"Back" = "上一步";
+"Keep my settings" = "保留当前设置";
+"Set up later" = "稍后设置";
+"Continue" = "继续";
+"App settings applied. Check pointer speed and acceleration in System Settings → Mouse. macOS did not confirm the live pointer settings." = "应用内设置已生效。macOS 未确认指针参数是否即时生效，请在「系统设置 → 鼠标」核对指针速度和加速。";

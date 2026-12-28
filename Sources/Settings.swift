@@ -265,14 +265,29 @@ final class AppSettings {
         notifyChanged()
     }
 
+    // Independent snapshot from the working pre-install configuration.
+    // Preserve the user's saved three-finger action, UI language and guide choice.
+    static let authorValues: [String: Any] = [
+        Key.enabled: true,
+        Key.oneFingerTapEnabled: true, Key.tapAlwaysLeftClick: false,
+        Key.twoFingerTapEnabled: true, Key.threeFingerTapEnabled: false,
+        Key.middleClickEnabled: false, Key.verticalScrollOnly: false,
+        Key.threeFingerSpaceSwipe: true,
+        Key.nativeScrollOnly: true, Key.shortScrollBoost: true,
+        Key.pointerSpeedBoost: 1.8005153795811517,
+        Key.trackpadModeGain: 1212.835405759162,
+        Key.rightZoneMinX: 0.6, Key.zoneMinX: 0.0, Key.zoneMaxX: 1.0,
+        Key.zoneMinY: 0.75, Key.zoneMaxY: 1.0,
+        Key.tapMaxDuration: 0.25, Key.tapMaxStraightDistance: 0.15,
+        Key.tapMaxPathLength: 0.18, Key.tapMaxVelocity: 4.0, Key.tapMinFrames: 2,
+        Key.scrollVetoWindow: 0.20, Key.buttonVetoWindow: 0.10,
+        Key.twoFingerSyncWindow: 0.08,
+    ]
+
     func applyAuthorMousePreset() {
-        for (key, value) in Self.defaultValues where key != Key.threeFingerTapAction {
+        for (key, value) in Self.authorValues {
             defaults.set(value, forKey: key)
         }
-        defaults.set(1.800515379581152, forKey: Key.pointerSpeedBoost)
-        defaults.set(1212.835405759162, forKey: Key.trackpadModeGain)
-        defaults.set(true, forKey: Key.nativeScrollOnly)
-        defaults.set(true, forKey: Key.shortScrollBoost)
         notifyChanged()
     }
 

@@ -423,3 +423,34 @@
 "Native macOS scrolling only" = "macOS標準のスクロールのみ";
 
 "Short swipe assist" = "短いスワイプをアシスト";
+
+/* Mouse setup */
+"Mouse setup" = "マウスの設定ガイド";
+"Ready" = "準備完了";
+"Pending" = "確認待ち";
+"Connect your Magic Mouse, then allow Accessibility so the app can move the pointer, click and separate one-finger movement from two-finger scrolling." = "Magic Mouse を接続し、アクセシビリティを許可してください。ポインタの移動やクリック、1本指の移動と2本指のスクロールの区別に必要です。";
+"Mouse connected" = "マウスの接続";
+"Accessibility" = "アクセシビリティ";
+"Input control" = "マウス入力の制御";
+"Open Bluetooth settings" = "Bluetooth 設定を開く";
+"System Settings → Privacy & Security → Accessibility" = "システム設定 → プライバシーとセキュリティ → アクセシビリティ";
+"Example" = "表示例";
+"Turn on the switch for this app. If a previous copy has the same name, drag the current app from Finder into the list. Return here to check the result." = "アプリのスイッチをオンにします。同じ名前の旧版がある場合は、Finder から現在のアプリをリストにドラッグし、ここで結果を確認してください。";
+"Open Accessibility" = "アクセシビリティを開く";
+"Show app in Finder" = "Finder でこのアプリを表示";
+"If input control stays pending, check that the app is enabled. Retry after granting access." = "入力制御が確認待ちの場合、許可後にアプリを有効にして再試行してください。";
+"Enable and retry" = "有効にして再試行";
+"Enable Trackpad Mode" = "トラックパッドモードを有効にする";
+"Try sliding one finger to move the pointer and two to scroll." = "1本指でポインタを動かし、2本指でスクロールしてみましょう。";
+"Pointer boost 1.80 · Touch gain 1213" = "ポインタ速度ブースト 1.80 · 移動ゲイン 1213";
+"Tap to click, two-finger right-click and native scrolling with short swipe assist" = "タップでクリック、2本指タップで右クリック、標準スクロールと短いスワイプの補助";
+"Trackpad Mode and three-finger Space switching" = "トラックパッドモードと3本指スワイプでの操作スペース切り替え";
+"System mouse settings will also change" = "システムのマウス設定も変更します";
+"Tracking speed 1.5, acceleration on, natural scrolling off and two-finger Space switching off. This also changes click and swipe options." = "軌跡の速さを 1.5 に設定し、ポインタ加速をオンにします。ナチュラルスクロールと標準の2本指の操作スペース切り替えをオフにし、クリックとスワイプの設定も調整します。";
+"Keep your settings to leave everything unchanged. You can apply the preset later in Advanced Settings." = "今の設定を維持する場合は変更されません。あとから詳細設定でも適用できます。";
+"Use the author’s settings?" = "作者のおすすめ設定を使いますか？";
+"Back" = "戻る";
+"Keep my settings" = "今の設定を維持";
+"Set up later" = "あとで設定";
+"Continue" = "続ける";
+"App settings applied. Check pointer speed and acceleration in System Settings → Mouse. macOS did not confirm the live pointer settings." = "アプリ設定を適用しました。ポインタ設定の反映を確認できないため、システム設定 → マウスで速度と加速を確認してください。";
